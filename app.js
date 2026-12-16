@@ -223,6 +223,37 @@ function playCharacterDialogue(script,lessonIndex=0){
 $$(".practice-item").forEach(b=>b.onclick=()=>runGame(b.dataset.game));
 function runGame(type){
  let area=$("#gameArea");
+
+ if(type==="examA2"){
+  const bank=[
+   ["Вчера я учил(а) румынский.",["Ieri am învățat română.","Ieri o să învăț română.","Ieri învăț."],0,"Am învățat — прошедшее время."],
+   ["Tu ___ fost la muzeu.",["am","ai","a"],1,"Для tu используется ai: ai fost."],
+   ["Причастие глагола a merge:",["mergat","mers","merge"],1,"A merge → mers: am mers."],
+   ["Как сказать «я сделал(а)»?",["am facut","am făcut","a făcut"],1,"Правильно: am făcut."],
+   ["Что означает «O să merg mâine»?",["Я ходил(а) вчера","Я пойду завтра","Я сейчас иду"],1,"O să + глагол выражает будущее."],
+   ["«На следующей неделе» — это:",["săptămâna trecută","săptămâna viitoare","în fiecare zi"],1,"Săptămâna viitoare — на следующей неделе."],
+   ["Билет туда и обратно:",["un bilet dus-întors","un bilet de muzeu","o cameră dublă"],0,"Dus-întors — туда и обратно."],
+   ["Что означает «La ce oră pleacă trenul?»",["Где поезд?","Во сколько отправляется поезд?","Сколько стоит билет?"],1,"La ce oră pleacă trenul?"],
+   ["«У меня есть бронирование»",["Sunt o rezervare","Am o rezervare","O să rezervare"],1,"Am o rezervare."],
+   ["«Больше, чем»",["cel mai mare","mai mare decât","la fel de mare"],1,"Mai + прилагательное + decât."],
+   ["Что означает «pentru că»?",["поэтому","потому что","после этого"],1,"Pentru că — потому что."],
+   ["Выбери правильное будущее:",["Am vizitat mâine.","O să vizitez mâine.","Ieri vizitez."],1,"O să vizitez — я посещу."]
+  ];
+  let step=0,score=0;
+  function showA2(){
+   if(step>=bank.length){const percent=Math.round(score/bank.length*100);state.best=Math.max(state.best||0,percent);save();area.innerHTML='<p class="eyebrow">КОНТРОЛЬНАЯ КОГТЕВРАНА · A1–A2</p><h3>Результат: '+score+' из '+bank.length+' ('+percent+'%)</h3><p>'+(percent>=80?'Отлично! Преподаватели Когтеврана довольны.':'Хорошая попытка. Снейп велел повторить ошибки — и, пожалуй, он прав.')+'</p><p class="muted">Порог прохождения — 80%. Это тренировочный тест, не официальный сертификат CEFR.</p><button class="primary" id="a2Again">Пересдать экзамен</button>';$("#a2Again").onclick=()=>runGame("examA2");return;}
+   const q=bank[step];area.innerHTML='<p class="eyebrow">ЭКЗАМЕН A1–A2 · ВОПРОС '+(step+1)+' ИЗ '+bank.length+'</p><h3>'+q[0]+'</h3>'+q[1].map((x,i)=>'<button class="answer" data-a2="'+i+'">'+x+'</button>').join("")+'<p id="a2Feedback" class="muted"></p>';
+   area.querySelectorAll("[data-a2]").forEach(b=>b.onclick=()=>{const chosen=+b.dataset.a2,correct=chosen===q[2];area.querySelectorAll("[data-a2]").forEach(x=>{x.disabled=true;if(+x.dataset.a2===q[2])x.classList.add("correct")});if(correct)score++;$("#a2Feedback").textContent=(correct?"Верно! ":"Не совсем. ")+q[3];const next=document.createElement("button");next.className="primary";next.textContent=step===bank.length-1?"Узнать результат":"Следующий вопрос";next.onclick=()=>{step++;showA2()};area.appendChild(next);});
+  }
+  showA2();return;
+ }
+ if(type==="listeningA2"){
+  const script="— Severus, ce ai făcut ieri?\\n— Am corectat temele și am citit trei eseuri.\\n— Ce o să faci mâine?\\n— O să pregătesc un test. Sper că elevii vor fi atenți.\\n— Desigur, domnule profesor!";
+  area.innerHTML='<p class="eyebrow">АУДИРОВАНИЕ · КОГТЕВРАН</p><h3>Разговор после урока</h3><p class="muted">Сначала прослушай диалог без текста. Затем ответь на вопросы и открой транскрипцию.</p><button class="primary" id="playA2Listening">▶ Слушать диалог</button><div class="lesson-step"><h4>Вопрос 1. Что профессор делал вчера?</h4><button class="answer" data-lq="0">Готовил тест</button><button class="answer" data-lq="1">Проверял работы и читал эссе</button><p class="muted" id="lf1"></p></div><div class="lesson-step"><h4>Вопрос 2. Что он будет делать завтра?</h4><button class="answer" data-lq="2">Готовить тест</button><button class="answer" data-lq="3">Ехать в город</button><p class="muted" id="lf2"></p></div><details><summary>Показать транскрипцию и перевод</summary><p>'+script.replace(/\\n/g,"<br>")+'</p><p><b>Перевод:</b> — Северус, что ты делал вчера? — Я проверял работы и прочитал три эссе. — Что ты будешь делать завтра? — Я подготовлю тест. Надеюсь, ученики будут внимательны. — Конечно, профессор!</p></details>';
+  $("#playA2Listening").onclick=()=>playCharacterDialogue(script,24);
+  area.querySelectorAll("[data-lq]").forEach(b=>b.onclick=()=>{const n=+b.dataset.lq,correct=(n===1||n===2);const group=b.parentElement.querySelectorAll("[data-lq]");group.forEach(x=>{x.disabled=true;if(+x.dataset.lq===(n<2?1:2))x.classList.add("correct")});$("#"+(n<2?"lf1":"lf2")).textContent=correct?"Верно!":"Не совсем. Открой транскрипцию и послушай ещё раз.";});
+  return;
+ }
  if(type==="exam"){
   const bank=[
    ["Как сказать «Меня зовут Мария»?",["Mă numesc Maria","Sunt Maria ani","Am Maria"],0,"Mă numesc… — Меня зовут…"],
