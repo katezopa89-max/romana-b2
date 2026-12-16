@@ -56,6 +56,7 @@ area.innerHTML=`<p class="eyebrow">МИНИ-ЗАДАНИЕ</p><h3>${data[0]}</h3
 area.querySelectorAll("button").forEach(b=>b.onclick=()=>{let ok=+b.dataset.i===data[2];area.querySelectorAll("button").forEach(x=>x.classList.remove("correct","wrong"));b.classList.add(ok?"correct":"wrong");$("#gameFeedback").textContent=(ok?"Верно! ":"Не совсем. ")+data[3];if(ok){state.best=Math.max(state.best||0,100);save();}});
 }
 renderStats();
+renderLessonCards();
 if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js");
 
 /* Распределяющая шляпа: учебная мини-диагностика, результат не влияет на доступ к урокам */
