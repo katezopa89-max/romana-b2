@@ -13,13 +13,13 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="logo">R</div><div><h1>Română B2</h1><p>Твой путь от A0 до B2</p></div></div>
+  <div class="brand"><div class="logo" aria-label="Герб академии">✦</div><div><h1>Română B2</h1><p>Академия румынского языка · Школа магии</p></div></div>
   <div class="level" id="level">A0 · Начало</div>
 </header>
 <main>
   <section class="welcome card">
-    <div><p class="eyebrow">BUN VENIT!</p><h2>Румынский — шаг за шагом</h2>
-    <p>Понятные объяснения на русском, практика на румынском и постепенная подготовка к экзамену.</p></div>
+    <div><p class="eyebrow">✦ ДОБРО ПОЖАЛОВАТЬ В АКАДЕМИЮ ✦</p><h2>Твоя магическая история начинается здесь</h2>
+    <p>Четыре факультета, восемь месяцев обучения и одна большая цель — свободно говорить по-румынски. Открывай уроки, проходи испытания и собирай баллы знаний.</p><div class="welcome-seal">✧ <span>ROMÂNĂ</span><b>B2</b> ✧</div></div>
     <div class="progress-wrap"><div class="progress-label"><span>Общий прогресс</span><b id="progressText">0%</b></div><div class="track"><div id="progressBar"></div></div></div>
   </section>
   <nav class="tabs" aria-label="Разделы">
@@ -29,7 +29,7 @@
     <button class="tab" data-tab="stats">Прогресс</button>
   </nav>
   <section id="today" class="panel active">
-    <div class="section-head"><div><p class="eyebrow">УРОК 01 · A0</p><h2>Salut! Bună ziua!</h2><p class="muted">Приветствие и знакомство</p></div><span class="time">⏱ 120 минут</span></div>
+    <div class="section-head"><div><p class="eyebrow">ПЕРВОЕ ИСПЫТАНИЕ · A0</p><h2>Salut! Bună ziua!</h2><p class="muted">Приветствие и знакомство</p></div><span class="time">⏱ 120 минут</span></div>
     <div class="lesson-grid">
       <article class="lesson-card"><span class="num">01</span><h3>Разминка</h3><p>Повторяем слова и звуки.</p><span class="duration">15 минут</span></article>
       <article class="lesson-card"><span class="num">02</span><h3>Грамматика</h3><p>Личные местоимения и глагол <i>a fi</i>.</p><span class="duration">25 минут</span></article>
@@ -43,13 +43,15 @@
   </section>
   <section id="course" class="panel">
     <p class="eyebrow">ТВОЯ МАГИЧЕСКАЯ ПРОГРАММА</p><h2>Четыре факультета. Один путь к B2.</h2>
-    <p class="muted">Каждый факультет открывает новый уровень румынского. Проходи испытания, собирай знания и двигайся дальше.</p>
+    <p class="muted">Каждый факультет — новая ступень языка. Начни с Пуффендуя и постепенно открой путь к уровню B2.</p>
+    <div class="sorting-card"><div class="sorting-icon">🎩</div><div><p class="eyebrow">РАСПРЕДЕЛЕНИЕ ПЕРВОКУРСНИКОВ</p><h3>Распределяющая шляпа ждёт тебя</h3><p>Ответь на три коротких вопроса — и узнай, какой факультет станет твоим учебным домом.</p></div><button class="primary" id="sortingHat">Начать распределение</button></div>
     <div class="houses">
       <article class="house house-huffle"><div class="house-mark">🦡</div><div><span>A0 → A1</span><h3>Пуффендуй</h3><p>Основы, первые слова и уверенное знакомство.</p></div><b>01</b></article>
       <article class="house house-raven"><div class="house-mark">🦅</div><div><span>A1 → A2</span><h3>Когтевран</h3><p>Грамматика, чтение и любознательность.</p></div><b>02</b></article>
       <article class="house house-gryff"><div class="house-mark">🦁</div><div><span>A2 → B1</span><h3>Гриффиндор</h3><p>Разговорная практика и смелые задания.</p></div><b>03</b></article>
       <article class="house house-slyth"><div class="house-mark">🐍</div><div><span>B1 → B2</span><h3>Слизерин</h3><p>Сложные тексты, аргументация и экзамен.</p></div><b>04</b></article>
     </div>
+    <div class="character-section"><p class="eyebrow">ПРЕПОДАВАТЕЛИ И СОБЕСЕДНИКИ</p><h2>Знакомые лица — новые диалоги</h2><p class="muted">Персонажи помогут тренировать румынский в коротких оригинальных сценках.</p><div class="characters"><article class="character"><span>📚</span><b>Гермиона</b><small>Грамматика и точные формулировки</small></article><article class="character"><span>⚡</span><b>Гарри</b><small>Повседневные диалоги и вопросы</small></article><article class="character"><span>🧡</span><b>Рон</b><small>Слова, выражения и разговорная практика</small></article><article class="character"><span>🦉</span><b>Луна</b><small>Чтение, описания и необычные темы</small></article></div></div><div id="sortingResult" class="sorting-result card" hidden></div>
     <h2 class="months-title">Твой учебный год</h2>
     <div id="months" class="months"></div>
   </section>
@@ -70,7 +72,7 @@
     <div class="card"><h3>Навыки</h3><p class="muted">Показатели будут заполняться после выполнения соответствующих заданий.</p><div class="skill"><span>Словарь</span><div class="track"><div style="width:0%"></div></div></div><div class="skill"><span>Грамматика</span><div class="track"><div style="width:0%"></div></div></div><div class="skill"><span>Аудирование</span><div class="track"><div style="width:0%"></div></div></div></div>
   </section>
 </main>
-<footer>Română B2 <span>Учись регулярно, не спеши ❤️</span></footer>
+<footer><span>✦ ROMÂNĂ B2 · ACADEMIA DE MAGIE ✦</span><span>Учись регулярно, и магия языка откроется тебе.</span></footer>
 <dialog id="lessonDialog"><div class="dialog-head"><div><p class="eyebrow">УРОК 01 · ПЕРВОЕ ЗНАКОМСТВО</p><h2 id="lessonTitle">Salut! Bună ziua!</h2></div><button class="close" id="closeDialog" aria-label="Закрыть">×</button></div><div id="lessonContent"></div></dialog>
 <script src="app.js"></script>
 </body></html>
