@@ -9,12 +9,45 @@ const months=[
 ["Месяц 7 · Слизерин · B1–B2","Пять экзаменационных навыков, письма, аргументированные ответы, устные выступления."],
 ["Месяц 8 · Кубок факультетов · B2","Полные пробники, работа над ошибками, повторение и тренировка тайминга."]
 ];
-let state=JSON.parse(localStorage.getItem("romanaB2")||'{"completed":[],"best":null,"streak":0}');
-state.completed=state.completed||[];state.streak=state.streak||0;state.reminderEnabled=!!state.reminderEnabled;
+let state;
+try{state=JSON.parse(localStorage.getItem("romanaB2")||"{}");}catch(error){state={};}
+state.completed=Array.isArray(state.completed)?state.completed:[];
+state.streak=Number(state.streak)||0;
+state.reminderEnabled=!!state.reminderEnabled;
+state.skillScores=state.skillScores||{vocab:{correct:0,total:0},grammar:{correct:0,total:0},listening:{correct:0,total:0},output:{correct:0,total:0}};
+state.drafts=state.drafts||{};
+state.lessonResults=state.lessonResults||{};
+
 function save(){localStorage.setItem("romanaB2",JSON.stringify(state));renderStats();window.dispatchEvent(new CustomEvent("romana:state-changed",{detail:state}))}
 function localDateKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function markStudyDay(){const today=localDateKey();if(state.lastStudyDate===today)return;const y=new Date();y.setDate(y.getDate()-1);state.streak=state.lastStudyDate===localDateKey(y)?(state.streak||0)+1:1;state.lastStudyDate=today;save()}
-function renderStats(){let n=state.completed.length;$("#doneCount").textContent=n;$("#bestScore").textContent=state.best===null?"—":state.best+"%";let p=Math.round(n/lessons.length*100);$("#progressText").textContent=p+"%";$("#progressBar").style.width=p+"%";$("#streak").textContent=state.streak||0;const flame=$("#cauldronCount");if(flame)flame.textContent=state.streak||0;const note=$("#cauldronNote");if(note)note.textContent=state.streak?"Котёл кипит уже "+state.streak+" "+(state.streak===1?"день":state.streak<5?"дня":"дней")+". Не дай зелью остыть.":"Зажги котёл первым занятием. Даже 10 минут считаются.";const widget=$("#cauldronWidget");if(widget){const n=state.completed.length;const house=n>=72?"slytherin":n>=48?"gryffindor":n>=24?"ravenclaw":"hufflepuff";widget.dataset.house=house;const names={hufflepuff:"Пуффендуй",ravenclaw:"Когтевран",gryffindor:"Гриффиндор",slytherin:"Слизерин"};const label=$("#cauldronHouse");if(label)label.textContent=names[house];}}
+function renderStats(){
+ const n=state.completed.length;
+ $("#doneCount").textContent=n;
+ $("#bestScore").textContent=state.best===null?"—":state.best+"%";
+ const p=Math.round(n/lessons.length*100);
+ $("#progressText").textContent=p+"%";
+ $("#progressBar").style.width=p+"%";
+ $("#streak").textContent=state.streak||0;
+ const flame=$("#cauldronCount");if(flame)flame.textContent=state.streak||0;
+ const note=$("#cauldronNote");
+ if(note)note.textContent=state.streak?"Котёл кипит уже "+state.streak+" "+(state.streak===1?"день":state.streak<5?"дня":"дней")+". Не дай зелью остыть.":"Зажги котёл первым занятием. Даже 10 минут считаются.";
+ const widget=$("#cauldronWidget");
+ if(widget){
+  const house=n>=48?"slytherin":n>=38?"gryffindor":n>=32?"ravenclaw":"hufflepuff";
+  widget.dataset.house=house;
+  const names={hufflepuff:"Пуффендуй",ravenclaw:"Когтевран",gryffindor:"Гриффиндор",slytherin:"Слизерин"};
+  const label=$("#cauldronHouse");if(label)label.textContent=names[house];
+ }
+ const metrics=[["vocab","skillVocab"],["grammar","skillGrammar"],["listening","skillListening"],["output","skillOutput"]];
+ metrics.forEach(([key,id])=>{
+  const s=state.skillScores[key]||{correct:0,total:0};
+  const value=s.total?Math.round(s.correct/s.total*100):0;
+  const bar=$("#"+id),label=$("#"+id+"Text");
+  if(bar)bar.style.width=value+"%";
+  if(label)label.textContent=value+"%";
+ });
+}
 function switchTab(name){$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));$$(".panel").forEach(p=>p.classList.toggle("active",p.id===name))}
 $$(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $("#months").innerHTML=months.map((m,i)=>`<button class="month ${i===0?"current":""}" data-month="${i}"><b>${m[0]}</b><small>${m[1]}</small></button>`).join("");
@@ -163,19 +196,105 @@ const lessons=[
 {id:"lesson32",title:"Planuri și amintiri",subtitle:"Связный рассказ о прошлом и будущем",goal:"Объединять прошлые события и планы в короткий рассказ.",vocab:[["mai întâi","сначала","май ынтый"],["apoi","затем","апой"],["pentru că","потому что","пентру кэ"],["dar","но","дар"],["de aceea","поэтому","де ачея"],["în cele din urmă","в конце концов","ын челе дин урмэ"],["experiență","опыт","експериенцэ"],["amintire","воспоминание","аминтире"]],grammar:"Чтобы рассказ звучал связно, используй союзы: <b>și</b> — и, <b>dar</b> — но, <b>pentru că</b> — потому что, <b>de aceea</b> — поэтому. Для последовательности: <b>mai întâi</b> — сначала, <b>apoi</b> — затем, <b>în cele din urmă</b> — в конце концов. Комбинируй Perfectul compus для завершённых событий и <b>o să</b> для будущих планов.",examples:[["Ieri am vizitat muzeul, apoi am mers la cafenea.","Вчера я посетил(а) музей, затем пошёл / пошла в кафе."],["Mi-a plăcut orașul pentru că este frumos.","Мне понравился город, потому что он красивый."],["Săptămâna viitoare o să călătoresc.","На следующей неделе я буду путешествовать."],["Am avut o experiență minunată și o să revin.","У меня был замечательный опыт, и я вернусь."]],listen:"— Cum a fost excursia ta?\n— A fost minunată! Mai întâi am vizitat centrul orașului, apoi am mers la muzeu.\n— De ce ți-a plăcut atât de mult?\n— Pentru că oamenii au fost amabili.\n— O să te întorci?\n— Da, o să revin vara viitoare.",translation:"— Как прошла твоя поездка?\n— Замечательно! Сначала я осмотрел(а) центр города, затем пошёл / пошла в музей.\n— Почему тебе так понравилось?\n— Потому что люди были добрыми.\n— Ты вернёшься?\n— Да, вернусь следующим летом.",pron:"Кум а фост екскурсия та? · май ынтый · апой · о сэ ревин.",questions:[["Как переводится «pentru că»?",["поэтому","потому что","несмотря на"],1,"Pentru că — потому что."],["Какая конструкция выражает будущее?",["am mers","o să merg","am fost"],1,"O să + глагол — будущее время."]]}
 
 ];
-function renderLessonCards(){const host=$("#lessonLibrary");if(!host)return;host.innerHTML=lessons.map((l,i)=>(i===24?'<div class="faculty-divider"><span>🦅</span><b>Когтевран · A1–A2</b><small>Новый уровень · уроки 25–32</small></div>':"")+'<button class="lesson-tile" data-lesson="'+i+'"><span class="lesson-tile-num">'+String(i+1).padStart(2,"0")+'</span><span class="lesson-tile-body"><b>'+l.title+'</b><small>'+l.subtitle+'</small></span><span class="lesson-tile-status">'+(state.completed.includes(l.id)?"✓":"↗")+'</span></button>').join("");host.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>openLesson(+b.dataset.lesson));}
+if(Array.isArray(window.ADVANCED_LESSONS))lessons.push(...window.ADVANCED_LESSONS);
+function renderLessonCards(){
+ const host=$("#lessonLibrary");if(!host)return;
+ let lastHouse="";
+ host.innerHTML=lessons.map((l,i)=>{
+  const house=l.house||(i<24?"Пуффендуй":"Когтевран");
+  const level=l.level||(i<24?"A0–A1":"A1–A2");
+  const divider=house!==lastHouse?'<div class="faculty-divider"><span>'+({ "Пуффендуй":"🦡","Когтевран":"🦅","Гриффиндор":"🦁","Слизерин":"🐍"}[house]||"✦")+'</span><b>'+house+' · '+level+'</b><small>Уроки '+String(i+1).padStart(2,"0")+'–'+String(Math.min(i+1+lessons.filter(x=>(x.house||house)===house).length-1,lessons.length)).padStart(2,"0")+'</small></div>':"";
+  lastHouse=house;
+  return divider+'<button class="lesson-tile" data-lesson="'+i+'" data-search="'+(String(i+1)+" "+l.title+" "+l.subtitle+" "+level).toLowerCase().replace(/"/g,"&quot;")+'"><span class="lesson-tile-num">'+String(i+1).padStart(2,"0")+'</span><span class="lesson-tile-body"><b>'+l.title+'</b><small>'+level+' · '+l.subtitle+'</small></span><span class="lesson-tile-status">'+(state.completed.includes(l.id)?"✓":"↗")+'</span></button>';
+ }).join("");
+ host.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>openLesson(+b.dataset.lesson));
+ const search=$("#lessonSearch");
+ if(search&&!search.dataset.bound){
+  search.dataset.bound="1";
+  search.addEventListener("input",()=>{
+   const q=search.value.trim().toLowerCase();let shown=0;
+   host.querySelectorAll(".lesson-tile").forEach(tile=>{const match=!q||tile.dataset.search.includes(q);tile.hidden=!match;if(match)shown++;});
+   host.querySelectorAll(".faculty-divider").forEach(div=>{let next=div.nextElementSibling,visible=false;while(next&&!next.classList.contains("faculty-divider")){if(!next.hidden)visible=true;next=next.nextElementSibling;}div.hidden=!visible;});
+   const count=$("#lessonSearchCount");if(count)count.textContent=q?"Найдено уроков: "+shown:"Доступно уроков: "+lessons.length;
+  });
+ }
+ const count=$("#lessonSearchCount");if(count)count.textContent="Доступно уроков: "+lessons.length;
+}
 function openLesson(i){activeLesson=lessons[i];dialog.showModal();renderLesson(activeLesson);}
 $("#startLesson").onclick=()=>openLesson(0);
 $("#closeDialog").onclick=()=>dialog.close();
-function renderLesson(l){const lessonIndex=lessons.indexOf(l);const professorByLesson={24:{name:"Северус Снейп",role:"Зельеварение · прошедшее время",emoji:"🧪",line:"Внимание. Сегодня разбираем прошедшее время."},25:{name:"Северус Снейп",role:"Зельеварение · неправильные формы",emoji:"🧪",line:"Исключения нужно запомнить: am fost, am avut, am făcut."},26:{name:"Северус Снейп",role:"Зельеварение · вопросы о прошлом",emoji:"🧪",line:"Отвечайте полными предложениями. Unde ai fost?"},27:{name:"Ремус Люпин",role:"Защита от тёмных искусств",emoji:"🌙",line:"Не бойтесь пробовать. Давайте построим фразы о планах."},28:{name:"Минерва Макгонагалл",role:"Трансфигурация · путешествия",emoji:"📚",line:"Точность важна даже при покупке билета."},29:{name:"Филиус Флитвик",role:"Заклинания · бронирование",emoji:"✨",line:"Сегодня превратим новые слова в уверенный разговор."},30:{name:"Северус Снейп",role:"Зельеварение · сравнения",emoji:"🧪",line:"Запомните mai, decât и согласование."},31:{name:"Альбус Дамблдор",role:"Директор школы · связная речь",emoji:"🪄",line:"Сегодня расскажем о прошлом и будущем."}};const teacher=professorByLesson[lessonIndex];const curatorCard='<div class="snape-curator"><span class="snape-seal">🧪</span><div><b>Куратор курса: Северус Снейп</b><p>«Я буду проверять ваши ответы. Не заставляйте меня повторять очевидное».</p></div></div>';const teacherCard=teacher?'<div class="professor-card"><div class="professor-icon">'+teacher.emoji+'</div><div><p class="eyebrow">ВАШ ПРЕПОДАВАТЕЛЬ</p><h3>'+teacher.name+'</h3><p class="professor-role">'+teacher.role+'</p><p class="professor-line">«'+teacher.line+'»</p></div></div>':"";const vocab=l.vocab.map(v=>'<div class="word"><b>'+v[0]+'</b> — '+v[1]+' <span class="muted">('+v[2]+')</span> <button class="audio-btn" data-say="'+v[0]+'">🔊</button></div>').join("");
-const examples=l.examples.map(e=>'<p><b>'+e[0]+'</b> — '+e[1]+' <button class="audio-btn" data-say="'+e[0]+'">🔊</button></p>').join("");
-const questions=l.questions.map((q,i)=>'<div class="lesson-step quiz-question"><h4>'+(i+1)+'. '+q[0]+'</h4>'+q[1].map((a,k)=>'<button class="answer" data-q="'+i+'" data-a="'+k+'">'+a+'</button>').join("")+'<p class="muted quiz-feedback" id="quiz-'+i+'"></p></div>').join("");
-$("#lessonTitle").textContent=l.title;
-$("#lessonContent").innerHTML=curatorCard+teacherCard+'<p class="muted">'+l.subtitle+'</p><div class="lesson-step"><p class="eyebrow">ЦЕЛЬ ЗАНЯТИЯ</p><p>'+l.goal+'</p><p class="muted">План на 120 минут: 15 мин повторение · 25 мин грамматика · 20 мин слова · 20 мин аудирование · 20 мин упражнения · 20 мин речь и письмо.</p></div><div class="lesson-step"><h3>1. Слова и выражения</h3>'+vocab+'</div><div class="lesson-step"><h3>2. Грамматика простыми словами</h3><p>'+l.grammar+'</p></div><div class="lesson-step"><h3>3. Примеры</h3>'+examples+'</div><div class="lesson-step"><h3>4. Аудирование</h3><p class="muted">Сначала прослушай, не читая текст. Затем открой транскрипцию и проверь себя. Озвучивание использует голос, доступный в твоём браузере, а не гарантированно запись носителя.</p><button class="primary" id="playListening">▶ Прослушать румынский текст</button><details><summary>Показать транскрипцию и перевод</summary><p><b>Текст:</b></p><p>'+l.listen.replace(/\n/g,"<br>")+'</p><p><b>Приблизительное произношение:</b> '+l.pron+'</p><p><b>Перевод:</b></p><p>'+l.translation.replace(/\n/g,"<br>")+'</p></details></div><div class="lesson-step"><h3>5. Проверь себя</h3>'+questions+'</div><div class="lesson-step"><h3>6. Говорение и письмо</h3><p>Прочитай примеры вслух. Затем составь 3 собственных предложения по теме урока и произнеси их без подсказки.</p><textarea id="lessonWriting" rows="3" placeholder="Напиши свои предложения на румынском..."></textarea><p class="muted">Подсказка: сначала попробуй самостоятельно, затем сравни с примерами выше.</p></div><div class="dialog-actions"><button class="primary" id="completeLesson">Отметить урок как пройденный</button></div>';
-$("#playListening").onclick=()=>playCharacterDialogue(l.listen,Math.max(0,lessons.indexOf(l)));
-$("#lessonContent").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
-$("#lessonContent").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const qi=+b.dataset.q,ai=+b.dataset.a,q=l.questions[qi],ok=ai===q[2],group=$("#lessonContent").querySelectorAll('[data-q="'+qi+'"]');group.forEach(x=>{x.classList.remove("correct","wrong");if(+x.dataset.a===q[2])x.classList.add("correct")});$("#quiz-"+qi).textContent=(ok?"Верно! ":"Попробуй ещё раз. ")+q[3]+"\nСнейп: "+(ok?["Неплохо. На этот раз вы не перепутали элементарные вещи.","Хм. Правильный ответ. Не заставляйте меня хвалить вас.","Чёрт побери, верно. Продолжайте в том же духе."][Math.floor(Math.random()*3)]:["Чёрт побери! Перечитайте правило и попробуйте снова.","Это был ответ наугад? Откройте грамматику. Ещё раз.","Минус пять баллов за невнимательность. Исправьте ошибку."][Math.floor(Math.random()*3)]);if(ok){markStudyDay();state.best=Math.max(state.best||0,100);save();}});
-$("#completeLesson").onclick=()=>{if(!state.completed.includes(l.id))state.completed.push(l.id);markStudyDay();save();renderLessonCards();dialog.close();$("#startLesson").textContent=state.completed.includes("lesson1")?"Урок 1 пройден ✓":"Начать урок";};
+function recordSkill(category,correct){
+ state.skillScores=state.skillScores||{};
+ const score=state.skillScores[category]||(state.skillScores[category]={correct:0,total:0});
+ score.total++;if(correct)score.correct++;
+ save();
+}
+function renderLesson(l){
+ const lessonIndex=lessons.indexOf(l);
+ const professorByLesson={
+  24:{name:"Северус Снейп",role:"Зельеварение · прошедшее время",emoji:"🧪",line:"Внимание. Сегодня разбираем прошедшее время."},
+  25:{name:"Северус Снейп",role:"Зельеварение · неправильные формы",emoji:"🧪",line:"Исключения нужно запомнить: am fost, am avut, am făcut."},
+  26:{name:"Северус Снейп",role:"Зельеварение · вопросы о прошлом",emoji:"🧪",line:"Отвечайте полными предложениями. Unde ai fost?"},
+  27:{name:"Ремус Люпин",role:"Защита от тёмных искусств",emoji:"🌙",line:"Не бойтесь пробовать. Давайте построим фразы о планах."},
+  28:{name:"Минерва Макгонагалл",role:"Трансфигурация · путешествия",emoji:"📚",line:"Точность важна даже при покупке билета."},
+  29:{name:"Филиус Флитвик",role:"Заклинания · бронирование",emoji:"✨",line:"Сегодня превратим новые слова в уверенный разговор."},
+  30:{name:"Северус Снейп",role:"Зельеварение · сравнения",emoji:"🧪",line:"Запомните mai, decât и согласование."},
+  31:{name:"Альбус Дамблдор",role:"Директор школы · связная речь",emoji:"🪄",line:"Сегодня расскажем о прошлом и будущем."}
+ };
+ const teacher=professorByLesson[lessonIndex]||(l.house==="Слизерин"?{name:"Северус Снейп",role:"Куратор факультета · продвинутый румынский",emoji:"🧪",line:"Точность формулировок — не украшение, а обязанность."}:l.house==="Гриффиндор"?{name:"Ремус Люпин",role:"Практика речи и аргументации",emoji:"🌙",line:"Смелее формулируйте мысль. Ошибки — часть обучения."}:l.house==="Когтевран"?{name:"Минерва Макгонагалл",role:"Грамматика и анализ текста",emoji:"📚",line:"Сначала поймите правило, затем примените его."}:null);
+ const curatorCard='<div class="snape-curator"><span class="snape-seal">🧪</span><div><b>Куратор курса: Северус Снейп</b><p>«Я буду проверять ваши ответы. Не заставляйте меня повторять очевидное».</p></div></div>';
+ const teacherCard=teacher?'<div class="professor-card"><div class="professor-icon">'+teacher.emoji+'</div><div><p class="eyebrow">ВАШ ПРЕПОДАВАТЕЛЬ</p><h3>'+teacher.name+'</h3><p class="professor-role">'+teacher.role+'</p><p class="professor-line">«'+teacher.line+'»</p></div></div>':"";
+ const vocab=l.vocab.map(v=>'<div class="word"><b>'+v[0]+'</b> — '+v[1]+' <span class="muted">('+v[2]+')</span> <button class="audio-btn" data-say="'+v[0]+'">🔊</button></div>').join("");
+ const examples=l.examples.map(e=>'<p><b>'+e[0]+'</b> — '+e[1]+' <button class="audio-btn" data-say="'+e[0]+'">🔊</button></p>').join("");
+ const questions=l.questions.map((q,i)=>'<div class="lesson-step quiz-question"><h4>'+ (i+1)+'. '+q[0]+'</h4>'+q[1].map((a,k)=>'<button class="answer" data-q="'+i+'" data-a="'+k+'">'+a+'</button>').join("")+'<p class="muted quiz-feedback" id="quiz-'+i+'"></p></div>').join("");
+ const vocabPractice=l.vocab.slice(0,Math.min(8,l.vocab.length)).map((v,i)=>{
+  const distractors=l.vocab.filter((x,k)=>k!==i).map(x=>x[1]).slice(0,2);
+  const choices=[v[1],...distractors].sort(()=>Math.random()-.5);
+  const answer=choices.indexOf(v[1]);
+  return '<div class="lesson-step"><p><b>'+ (i+1)+'. '+v[0]+'</b> — выбери перевод</p>'+choices.map((choice,k)=>'<button class="answer" data-vocab-q="'+i+'" data-vocab-a="'+k+'" data-vocab-correct="'+answer+'">'+choice+'</button>').join("")+'<p class="muted" id="vocab-feedback-'+i+'"></p></div>';
+ }).join("");
+ const translationPractice=l.examples.slice(0,Math.min(3,l.examples.length)).map((e,i)=>'<div class="lesson-step"><p><b>Переведи на русский:</b> '+e[0]+'</p><details><summary>Показать ответ и свериться</summary><p>'+e[1]+'</p></details></div>').join("");
+ const writingPrompt='Напиши 5–7 предложений по теме «'+l.title+'». Используй не менее пяти слов из словаря и две грамматические конструкции урока.';
+ const level=l.level||"A0–A1";
+ $("#lessonTitle").textContent=String(lessonIndex+1).padStart(2,"0")+". "+l.title;
+ $("#lessonContent").innerHTML=curatorCard+teacherCard+
+ '<div class="lesson-step"><p class="eyebrow">УРОВЕНЬ '+level+' · ЦЕЛЬ ЗАНЯТИЯ</p><p>'+l.goal+'</p><p class="muted">Полный учебный маршрут на 120 минут: 10 мин повторение · 25 мин объяснение · 15 мин лексика · 20 мин аудирование · 20 мин упражнения · 15 мин письмо и речь · 15 мин разбор ошибок.</p><p class="muted">Не спеши: сначала пойми правило, затем выполни задания без подсказки и только после этого открой ответы.</p></div>'+
+ '<div class="lesson-step"><h3>1. Слова и выражения</h3><p class="muted">Прослушай каждое слово, повтори вслух и попробуй вспомнить перевод до нажатия на подсказку.</p>'+vocab+'</div>'+
+ '<div class="lesson-step"><h3>2. Грамматика простыми словами</h3><p>'+l.grammar+'</p></div>'+
+ '<div class="lesson-step"><h3>3. Примеры в контексте</h3>'+examples+'</div>'+
+ '<div class="lesson-step"><h3>4. Аудирование</h3><p class="muted">Сначала прослушай диалог без текста. Затем открой транскрипцию, проверь понимание и повтори реплики вслух. Голоса синтезируются браузером и могут отличаться на разных устройствах.</p><button class="primary" id="playListening">▶ Прослушать диалог</button><details><summary>Открыть транскрипцию, произношение и перевод</summary><p><b>Текст на румынском:</b></p><p>'+l.listen.replace(/\n/g,"<br>")+'</p><p><b>Приблизительное произношение:</b> '+l.pron+'</p><p><b>Перевод:</b></p><p>'+l.translation.replace(/\n/g,"<br>")+'</p></details></div>'+
+ '<div class="lesson-step"><h3>5. Проверка понимания и грамматики</h3><p class="muted">Выбери ответ. После ошибки прочитай объяснение и попробуй ещё раз.</p>'+questions+'</div>'+
+ '<div class="lesson-step"><h3>6. Словарный тренажёр</h3><p class="muted">Дополнительные задания по словам этого урока.</p>'+vocabPractice+'</div>'+
+ '<div class="lesson-step"><h3>7. Перевод предложений</h3><p class="muted">Сначала переведи самостоятельно, затем открой эталонный вариант.</p>'+translationPractice+'</div>'+
+ '<div class="lesson-step"><h3>8. Письмо</h3><p>'+writingPrompt+'</p><textarea id="lessonWriting" rows="6" placeholder="Напиши свой ответ на румынском..."></textarea><p class="muted">Черновик автоматически сохраняется на этом устройстве и синхронизируется с аккаунтом при входе.</p><details><summary>Чек-лист самопроверки</summary><ul><li>Я ответила на тему, а не ушла в сторону.</li><li>Я использовала лексику урока.</li><li>Я проверила род, число и форму глагола.</li><li>Я связала предложения словами și, dar, pentru că или другими подходящими союзами.</li><li>Я перечитала текст и исправила очевидные ошибки.</li></ul></details></div>'+
+ '<div class="lesson-step"><h3>9. Говорение</h3><p>Прочитай диалог вслух по ролям. Затем закрой транскрипцию и перескажи его своими словами в 4–6 предложениях.</p><button class="secondary" id="playExamples">🔊 Прослушать примеры</button><p class="muted">Задача: говорить целыми фразами, не останавливаясь после каждого слова. Если забыла слово — попробуй объяснить его другими словами.</p></div>'+
+ '<div class="lesson-step"><h3>10. Итог урока</h3><p>Перед завершением проверь, что можешь:</p><ul><li>объяснить основное грамматическое правило;</li><li>вспомнить большую часть новых слов;</li><li>понять общий смысл диалога;</li><li>составить собственные фразы по теме.</li></ul></div>'+
+ '<div class="dialog-actions"><button class="primary" id="completeLesson">Отметить урок как пройденный</button></div>';
+ const writing=$("#lessonWriting");
+ writing.value=state.drafts[l.id]||"";
+ writing.addEventListener("input",()=>{state.drafts[l.id]=writing.value;localStorage.setItem("romanaB2",JSON.stringify(state));window.dispatchEvent(new CustomEvent("romana:state-changed",{detail:state}));});
+ $("#playListening").onclick=()=>playCharacterDialogue(l.listen,Math.max(0,lessonIndex));
+ $("#playExamples").onclick=()=>playCharacterDialogue(l.examples.map(x=>x[0]).join("\n"),Math.max(0,lessonIndex));
+ $("#lessonContent").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
+ $("#lessonContent").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{
+  const qi=+b.dataset.q,ai=+b.dataset.a,q=l.questions[qi],ok=ai===q[2],group=$("#lessonContent").querySelectorAll('[data-q="'+qi+'"]');
+  group.forEach(x=>{x.classList.remove("correct","wrong");if(+x.dataset.a===q[2])x.classList.add("correct");});
+  $("#quiz-"+qi).textContent=(ok?"Верно! ":"Попробуй ещё раз. ")+q[3]+"\nСнейп: "+(ok?"Хм. Правильный ответ. Продолжайте.":"Чёрт побери! Перечитайте правило и попробуйте снова.");
+  recordSkill("grammar",ok);
+  if(ok){markStudyDay();state.best=Math.max(state.best||0,100);save();}
+ });
+ $("#lessonContent").querySelectorAll("[data-vocab-q]").forEach(b=>b.onclick=()=>{
+  const qi=+b.dataset.vocabQ,group=$("#lessonContent").querySelectorAll('[data-vocab-q="'+qi+'"]');
+  const ok=+b.dataset.vocabA===+b.dataset.vocabCorrect;
+  group.forEach(x=>{x.disabled=true;if(+x.dataset.vocabA===+x.dataset.vocabCorrect)x.classList.add("correct");else if(x===b&&!ok)x.classList.add("wrong");});
+  $("#vocab-feedback-"+qi).textContent=ok?"Верно! Отлично запомнила слово.":"Не совсем. Посмотри правильный вариант и повтори слово вслух.";
+  recordSkill("vocab",ok);if(ok)markStudyDay();
+ });
+ $("#completeLesson").onclick=()=>{
+  if(!state.completed.includes(l.id))state.completed.push(l.id);
+  markStudyDay();save();renderLessonCards();dialog.close();
+  $("#startLesson").textContent=state.completed.includes("lesson1")?"Урок 1 пройден ✓":"Начать урок";
+ };
 }
 function say(t){if("speechSynthesis"in window){let u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";speechSynthesis.speak(u)}else alert("Озвучивание не поддерживается этим браузером.");}
 function playCharacterDialogue(script,lessonIndex=0){
