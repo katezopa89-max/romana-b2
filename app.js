@@ -47,22 +47,38 @@ function say(t){if("speechSynthesis"in window){let u=new SpeechSynthesisUtteranc
 function playCharacterDialogue(script,lessonIndex=0){
  if(!("speechSynthesis"in window)){alert("Озвучивание не поддерживается этим браузером.");return;}
  speechSynthesis.cancel();
+ // Оригинальные голосовые образы персонажей: это не копии голосов актёров.
  const characters=[
-  [{name:"Гермиона",pitch:1.12,rate:0.88},{name:"Гарри",pitch:0.92,rate:0.94}],
-  [{name:"Рон",pitch:0.82,rate:0.91},{name:"Луна",pitch:1.22,rate:0.82}],
-  [{name:"Гарри",pitch:0.96,rate:0.92},{name:"Гермиона",pitch:1.1,rate:0.9}],
-  [{name:"Луна",pitch:1.2,rate:0.84},{name:"Рон",pitch:0.84,rate:0.9}]
+  {name:"Том Реддл",pitch:0.78,rate:0.86},
+  {name:"Драко Малфой",pitch:1.04,rate:0.94},
+  {name:"Теодор Нотт",pitch:0.88,rate:0.9},
+  {name:"Блейз Забини",pitch:0.96,rate:0.98},
+  {name:"Пэнси Паркинсон",pitch:1.2,rate:0.96},
+  {name:"Астория Гринграсс",pitch:1.12,rate:0.88},
+  {name:"Гермиона Грейнджер",pitch:1.16,rate:0.93},
+  {name:"Гарри Поттер",pitch:0.98,rate:0.96},
+  {name:"Рон Уизли",pitch:0.84,rate:0.92},
+  {name:"Луна Лавгуд",pitch:1.28,rate:0.84}
  ];
- const cast=characters[lessonIndex%characters.length];
+ // Первые аудирования — Том и Драко; затем знакомимся со всеми остальными.
+ const pairs=[[0,1],[0,1],[1,2],[0,3],[1,4],[2,5],[3,6],[4,7],[5,8],[6,9]];
+ const pair=pairs[lessonIndex%pairs.length];
+ const cast=pair.map(i=>characters[i]);
  const lines=script.split(/\\n|\n/).map(x=>x.replace(/^\\s*[—–-]\\s*/,"").trim()).filter(Boolean);
  const voices=speechSynthesis.getVoices();
  const roVoices=voices.filter(v=>/^ro(-|_)/i.test(v.lang));
+ const content=document.createElement("p");
+ content.className="muted character-cast";
+ content.textContent="Сегодня в аудировании: "+cast[0].name+" и "+cast[1].name+" · оригинальные стилизованные голоса";
+ const playButton=$("#playListening");
+ if(playButton&&playButton.parentElement&&!playButton.parentElement.querySelector(".character-cast"))playButton.insertAdjacentElement("afterend",content);
  lines.forEach((line,i)=>{
   const u=new SpeechSynthesisUtterance(line);
   u.lang="ro-RO";
   if(roVoices.length)u.voice=roVoices[i%roVoices.length];
-  u.pitch=cast[i%2].pitch;
-  u.rate=cast[i%2].rate;
+  const character=cast[i%2];
+  u.pitch=character.pitch;
+  u.rate=character.rate;
   speechSynthesis.speak(u);
  });
 }
