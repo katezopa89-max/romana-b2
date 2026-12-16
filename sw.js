@@ -1,4 +1,4 @@
-const CACHE="romana-b2-auth-v17";
+const CACHE="romana-b2-auth-v18";
 const ASSETS=["./","./index.html","./styles.css","./app.js","./advanced-lessons.js","./manifest.webmanifest","./supabase-config.js","./auth.js","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
