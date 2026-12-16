@@ -70,3 +70,5 @@ dialog{background:linear-gradient(145deg,#242333,#121722);border:1px solid #a184
 .lesson-step textarea{width:100%;margin-top:8px;padding:10px;border:1px solid #665638;border-radius:6px;background:#111722;color:#f4ead6;font:14px/1.5 Arial,sans-serif;resize:vertical}
 .quiz-question h4{margin:0 0 8px;color:#f0dfb8}
 @media(max-width:650px){.lesson-library-grid{grid-template-columns:1fr}}
+
+.faculty-divider{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:16px 18px;margin:12px 0 4px;border:1px solid rgba(120,160,210,.35);border-radius:16px;background:linear-gradient(110deg,rgba(35,68,110,.38),rgba(17,29,52,.35));color:#dbe8ff}.faculty-divider>span{font-size:1.8rem}.faculty-divider b{font-family:Georgia,serif;letter-spacing:.04em}.faculty-divider small{margin-left:auto;color:#aabbd4}@media(max-width:520px){.faculty-divider{flex-wrap:wrap}.faculty-divider small{margin-left:0;width:100%}}
