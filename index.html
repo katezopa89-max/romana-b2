@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#263a70">
-  <meta name="description" content="Română B2 — интерактивный курс румынского языка от A0 до B2">
+  <meta name="description" content="Română B2 — подробная интерактивная академия румынского языка A0–B2">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -56,7 +56,7 @@
       <article class="house house-slyth"><div class="house-mark">🐍</div><div><span>B1 → B2</span><h3>Слизерин</h3><p>Сложные тексты, аргументация и экзамен.</p></div><b>04</b></article>
     </div>
     <div class="character-section"><p class="eyebrow">ПРЕПОДАВАТЕЛИ И СОБЕСЕДНИКИ</p><h2>Знакомые лица — новые диалоги</h2><p class="muted">Персонажи помогут тренировать румынский в коротких оригинальных сценках.</p><div class="characters"><article class="character"><span>📚</span><b>Гермиона</b><small>Грамматика и точные формулировки</small></article><article class="character"><span>⚡</span><b>Гарри</b><small>Повседневные диалоги и вопросы</small></article><article class="character"><span>🧡</span><b>Рон</b><small>Слова, выражения и разговорная практика</small></article><article class="character"><span>🦉</span><b>Луна</b><small>Чтение, описания и необычные темы</small></article></div></div><div id="sortingResult" class="sorting-result card" hidden></div>
-    <section class="lesson-library"><p class="eyebrow">УЧЕБНАЯ ПРОГРАММА · A0–A2</p><h2>Учебная библиотека</h2><p class="muted">24 занятия Пуффендуя и первые 8 занятий Когтеврана: от основ языка до прошедшего и будущего времени, поездок и связных рассказов.</p><div id="lessonLibrary" class="lesson-library-grid"></div></section><h2 class="months-title">Твой учебный год</h2>
+    <section class="lesson-library"><p class="eyebrow">УЧЕБНАЯ ПРОГРАММА · A0–A2</p><h2>Учебная библиотека</h2><p class="muted">56 занятий от A0 до B2: основы, бытовое общение, грамматика, аргументация, официальные письма и экзаменационная практика.</p><label class="search-label" for="lessonSearch">Найти урок по теме или номеру</label><input id="lessonSearch" class="lesson-search" type="search" placeholder="Например: прошедшее время, здоровье, эссе..."><p id="lessonSearchCount" class="muted small" aria-live="polite"></p><div id="lessonLibrary" class="lesson-library-grid"></div></section><h2 class="months-title">Твой учебный год</h2>
     <div id="months" class="months"></div>
   </section>
   <section id="practice" class="panel">
@@ -67,7 +67,7 @@
       <button class="practice-item" data-game="dialog"><span>🎧</span><div><b>Пойми диалог</b><small>Читай и слушай короткие реплики</small></div><span>›</span></button>
       <button class="practice-item" data-game="exam"><span>📝</span><div><b>Экзаменационный мини-тест</b><small>Лексика и грамматика уровня A0</small></div><span>›</span></button>
       <button class="practice-item" data-game="wizard"><span>🪄</span><div><b>Разговоры в школе магии</b><small>Оригинальные учебные диалоги с героями волшебного мира</small></div><span>›</span></button>
-      <button class="practice-item" data-game="examA2"><span>🦅</span><div><b>Экзамен Когтеврана A1–A2</b><small>12 вопросов · прошедшее, будущее, поездки и сравнения</small></div><span>›</span></button>
+      <button class="practice-item" data-game="examB2"><span>🐍</span><div><b>Пробный экзамен B2</b><small>Грамматика, лексика, связки и понимание текста</small></div><span>›</span></button><button class="practice-item" data-game="examA2"><span>🦅</span><div><b>Экзамен Когтеврана A1–A2</b><small>12 вопросов · прошедшее, будущее, поездки и сравнения</small></div><span>›</span></button>
       <button class="practice-item" data-game="listeningA2"><span>🎧</span><div><b>Аудирование со Снейпом</b><small>Пойми диалог и проверь, что услышала</small></div><span>›</span></button>
     </div>
     <div id="gameArea" class="card game-area"><p class="muted">Выбери тренировку выше — здесь появится задание.</p></div>
@@ -75,12 +75,13 @@
   <section id="stats" class="panel">
     <p class="eyebrow">ТВОИ РЕЗУЛЬТАТЫ</p><h2>Прогресс обучения</h2>
     <div class="stats-grid"><div class="stat card"><b id="doneCount">0</b><span>уроков завершено</span></div><div class="stat card"><b id="streak">0</b><span>дней занятий</span></div><div class="stat card"><b id="bestScore">—</b><span>лучший результат</span></div></div>
-    <div class="card"><h3>Навыки</h3><p class="muted">Показатели будут заполняться после выполнения соответствующих заданий.</p><div class="skill"><span>Словарь</span><div class="track"><div style="width:0%"></div></div></div><div class="skill"><span>Грамматика</span><div class="track"><div style="width:0%"></div></div></div><div class="skill"><span>Аудирование</span><div class="track"><div style="width:0%"></div></div></div></div>
+    <div class="card"><h3>Навыки</h3><p class="muted">Показатели будут заполняться после выполнения соответствующих заданий.</p><div class="skill"><span>Словарь</span><div class="track"><div id="skillVocab" style="width:0%"></div></div><b id="skillVocabText">0%</b></div><div class="skill"><span>Грамматика</span><div class="track"><div id="skillGrammar" style="width:0%"></div></div><b id="skillGrammarText">0%</b></div><div class="skill"><span>Аудирование</span><div class="track"><div id="skillListening" style="width:0%"></div></div><b id="skillListeningText">0%</b></div><div class="skill"><span>Письмо и речь</span><div class="track"><div id="skillOutput" style="width:0%"></div></div><b id="skillOutputText">0%</b></div></div>
   </section>
 </main>
 <footer><span>✦ ROMÂNĂ B2 · ACADEMIA DE MAGIE ✦</span><span>Учись регулярно, и магия языка откроется тебе.</span></footer>
 <dialog id="accountDialog" class="account-dialog"><div class="dialog-head"><div><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h2>Вход в Академию</h2></div><button class="close" id="accountClose" aria-label="Закрыть">×</button></div><div class="account-body"><p class="muted" id="authIntro">Создай аккаунт, чтобы сохранять прогресс и открывать курс на разных устройствах.</p><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Минимум 8 символов"><label for="authName">Имя в Академии <span class="muted">(для регистрации)</span></label><input id="authName" type="text" autocomplete="name" placeholder="Как к тебе обращаться"><div class="auth-actions"><button class="primary" id="authSubmit" type="button">Войти</button><button class="secondary" id="authMode" type="button">Создать аккаунт</button></div><button class="google-button" id="googleAuth" type="button">G&nbsp; Продолжить с Google</button><button class="text-button" id="forgotPassword" type="button">Забыли пароль?</button><button class="text-button" id="authSignOut" type="button" hidden>Выйти из аккаунта</button><p class="auth-status" id="authStatus" role="status" aria-live="polite">Аккаунт пока не подключён к серверу. Сначала настроим базу данных.</p><p class="auth-privacy">Пароль обрабатывается Supabase Auth. Не используй пароль от почты или других важных аккаунтов.</p></div></dialog>
 <dialog id="lessonDialog"><div class="dialog-head"><div><p class="eyebrow">УРОК 01 · ПЕРВОЕ ЗНАКОМСТВО</p><h2 id="lessonTitle">Salut! Bună ziua!</h2></div><button class="close" id="closeDialog" aria-label="Закрыть">×</button></div><div id="lessonContent"></div></dialog>
+<script src="advanced-lessons.js"></script>
 <script src="app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
