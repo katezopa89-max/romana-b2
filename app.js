@@ -9,6 +9,8 @@ const months=[
 ["Месяц 7 · Слизерин · B1–B2","Пять экзаменационных навыков, письма, аргументированные ответы, устные выступления."],
 ["Месяц 8 · Кубок факультетов · B2","Полные пробники, работа над ошибками, повторение и тренировка тайминга."]
 ];
+const monthRanges=[[0,11],[12,23],[24,31],[32,37],[38,43],[44,47],[48,51],[52,55]];
+let selectedMonth=null;
 let state;
 try{state=JSON.parse(localStorage.getItem("romanaB2")||"{}");}catch(error){state={};}
 state.completed=Array.isArray(state.completed)?state.completed:[];
@@ -53,7 +55,8 @@ function renderStats(){
 function switchTab(name){$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));$$(".panel").forEach(p=>p.classList.toggle("active",p.id===name))}
 $$(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $("#months").innerHTML=months.map((m,i)=>`<button class="month ${i===0?"current":""}" data-month="${i}"><b>${m[0]}</b><small>${m[1]}</small></button>`).join("");
-$$(".month").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.month;if(i===0){switchTab("course");$("#lessonLibrary").scrollIntoView({behavior:"smooth",block:"start"});}else alert(months[i][0]+"\n\nПлан блока: "+months[i][1]+"\n\nПодробные занятия будут добавляться последовательно.");}));
+$(".month").forEach(b=>b.addEventListener("click",()=>{selectedMonth=+b.dataset.month;switchTab("course");const search=$("#lessonSearch");if(search)search.value="";applyLessonFilters();$("#lessonLibrary").scrollIntoView({behavior:"smooth",block:"start"});}));
+$("#showAllLessons").onclick=()=>{selectedMonth=null;const search=$("#lessonSearch");if(search)search.value="";applyLessonFilters();$("#lessonLibrary").scrollIntoView({behavior:"smooth",block:"start"});};
 
 const dialog=$("#lessonDialog");
 let activeLesson=null;
@@ -199,6 +202,24 @@ const lessons=[
 
 ];
 if(Array.isArray(window.ADVANCED_LESSONS))lessons.push(...window.ADVANCED_LESSONS);
+function applyLessonFilters(){
+ const host=$("#lessonLibrary");if(!host)return;
+ const q=($("#lessonSearch")?.value||"").trim().toLowerCase();
+ let shown=0;
+ host.querySelectorAll(".lesson-tile").forEach(tile=>{
+  const ix=+tile.dataset.lesson,range=selectedMonth===null?null:monthRanges[selectedMonth];
+  const monthMatch=!range||(ix>=range[0]&&ix<=range[1]);
+  const match=monthMatch&&(!q||tile.dataset.search.includes(q));
+  tile.hidden=!match;if(match)shown++;
+ });
+ host.querySelectorAll(".faculty-divider").forEach(div=>{
+  let next=div.nextElementSibling,visible=false;
+  while(next&&!next.classList.contains("faculty-divider")){if(!next.hidden)visible=true;next=next.nextElementSibling;}
+  div.hidden=!visible;
+ });
+ const count=$("#lessonSearchCount");
+ if(count)count.textContent=selectedMonth===null?(q?"Найдено уроков: "+shown:"Доступно уроков: "+lessons.length):months[selectedMonth][0]+" · уроков: "+shown;
+}
 function renderLessonCards(){
  const host=$("#lessonLibrary");if(!host)return;
  let lastHouse="";
@@ -214,8 +235,7 @@ function renderLessonCards(){
  if(search&&!search.dataset.bound){
   search.dataset.bound="1";
   search.addEventListener("input",()=>{
-   const q=search.value.trim().toLowerCase();let shown=0;
-   host.querySelectorAll(".lesson-tile").forEach(tile=>{const match=!q||tile.dataset.search.includes(q);tile.hidden=!match;if(match)shown++;});
+   const q=search.value.trim().toLowerCase();applyLessonFilters();
    host.querySelectorAll(".faculty-divider").forEach(div=>{let next=div.nextElementSibling,visible=false;while(next&&!next.classList.contains("faculty-divider")){if(!next.hidden)visible=true;next=next.nextElementSibling;}div.hidden=!visible;});
    const count=$("#lessonSearchCount");if(count)count.textContent=q?"Найдено уроков: "+shown:"Доступно уроков: "+lessons.length;
   });
