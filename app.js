@@ -1,0 +1,46 @@
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const months=[
+["Месяц 1 · A0–A1","Алфавит, произношение, приветствия, знакомство, числа, род, артикли, местоимения, a fi."],
+["Месяц 2 · A1","Семья, дом, город, покупки, еда, время, настоящее время, вопросы и предлоги."],
+["Месяц 3 · A2","Прошедшее время Perfectul compus, будущее, поездки, здоровье и бытовые диалоги."],
+["Месяц 4 · A2","Сложные предложения, сравнения, союзы, рассказы о прошлом, длинные тексты."],
+["Месяц 5 · B1","Аргументация, общество, образование, работа, культура, экология и связная речь."],
+["Месяц 6 · B1–B2","Subjunctiv, Condițional, сложные тексты, естественное аудирование и эссе."],
+["Месяц 7 · B2","Пять экзаменационных навыков, письма, аргументированные ответы, устные выступления."],
+["Месяц 8 · Экзамен","Полные пробники, работа над ошибками, повторение и тренировка тайминга."]
+];
+let state=JSON.parse(localStorage.getItem("romanaB2")||'{"completed":[],"best":null,"streak":0}');
+function save(){localStorage.setItem("romanaB2",JSON.stringify(state));renderStats()}
+function renderStats(){let n=state.completed.length;$("#doneCount").textContent=n;$("#bestScore").textContent=state.best===null?"—":state.best+"%";let p=Math.round(n/240*100);$("#progressText").textContent=p+"%";$("#progressBar").style.width=p+"%";$("#streak").textContent=state.streak||0}
+function switchTab(name){$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));$$(".panel").forEach(p=>p.classList.toggle("active",p.id===name))}
+$$(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+$("#months").innerHTML=months.map((m,i)=>`<button class="month ${i===0?"current":""}" data-month="${i}"><b>${m[0]}</b><small>${m[1]}</small></button>`).join("");
+$$(".month").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.month;alert(months[i][0]+"\n\n"+months[i][1]+"\n\nМатериалы этого модуля будут открываться по мере прохождения курса.");}));
+const dialog=$("#lessonDialog");
+$("#startLesson").onclick=()=>{dialog.showModal();renderLesson()};
+$("#closeDialog").onclick=()=>dialog.close();
+function renderLesson(){$("#lessonContent").innerHTML=`
+<div class="lesson-step"><h3>1. Первые приветствия</h3>
+<div class="word"><b>Salut!</b> — Привет! <button onclick="say('Salut!')">🔊</button></div>
+<div class="word"><b>Bună ziua!</b> — Добрый день! <button onclick="say('Bună ziua!')">🔊</button></div>
+<div class="word"><b>Bună dimineața!</b> — Доброе утро! <button onclick="say('Bună dimineața!')">🔊</button></div>
+<div class="word"><b>La revedere!</b> — До свидания! <button onclick="say('La revedere!')">🔊</button></div></div>
+<div class="lesson-step"><h3>2. Представляемся</h3><p><b>Mă numesc Ana.</b> — Меня зовут Ана.</p><p><b>Sunt studentă.</b> — Я студентка.</p><p><b>Învăț limba română.</b> — Я учу румынский язык.</p><p class="muted">Подсказка: <i>mă numesc</i> буквально означает «я называюсь».</p></div>
+<div class="lesson-step"><h3>3. Проверь себя</h3><p>Как сказать «Добрый день»?</p><button class="answer" data-correct="false">Salut!</button><button class="answer" data-correct="true">Bună ziua!</button><button class="answer" data-correct="false">La revedere!</button><p id="feedback" aria-live="polite"></p></div>
+<div class="lesson-step"><h3>4. Твоя первая фраза</h3><p>Произнеси вслух: <b>Salut! Mă numesc ...</b></p><p class="muted">Впиши своё имя в конце и повтори фразу три раза.</p></div>
+<div class="dialog-actions"><button class="primary" id="completeLesson">Отметить урок как пройденный</button></div>`;
+$$(".answer").forEach(b=>b.onclick=()=>{$$(".answer").forEach(x=>x.classList.remove("correct","wrong"));b.classList.add(b.dataset.correct==="true"?"correct":"wrong");$("#feedback").textContent=b.dataset.correct==="true"?"Правильно! Bună ziua! — Добрый день.":"Пока не совсем. Попробуй ещё раз.";});
+$("#completeLesson").onclick=()=>{if(!state.completed.includes("lesson1"))state.completed.push("lesson1");save();dialog.close();$("#startLesson").textContent="Урок пройден ✓";};}
+function say(t){if("speechSynthesis"in window){let u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";speechSynthesis.speak(u)}else alert("Озвучивание не поддерживается этим браузером.");}
+$$(".practice-item").forEach(b=>b.onclick=()=>runGame(b.dataset.game));
+function runGame(type){let area=$("#gameArea");let data={
+words:["Как переводится «Mulțumesc»?",["Пожалуйста","Спасибо","Извините"],1,"Mulțumesc — спасибо."],
+grammar:["Выбери правильное: Eu ___ studentă.",["este","sunt","ești"],1,"Eu sunt — я есть / я являюсь."],
+dialog:["Что означает «Cum te cheamă?»?",["Как тебя зовут?","Сколько тебе лет?","Откуда ты?"],0,"Cum te cheamă? — Как тебя зовут?"],
+exam:["Выбери перевод слова «apă».",["хлеб","вода","молоко"],1,"Apă — вода."]
+}[type];
+area.innerHTML=`<p class="eyebrow">МИНИ-ЗАДАНИЕ</p><h3>${data[0]}</h3>${data[1].map((x,i)=>`<button class="answer" data-i="${i}">${x}</button>`).join("")}<p id="gameFeedback" class="muted"></p>`;
+area.querySelectorAll("button").forEach(b=>b.onclick=()=>{let ok=+b.dataset.i===data[2];area.querySelectorAll("button").forEach(x=>x.classList.remove("correct","wrong"));b.classList.add(ok?"correct":"wrong");$("#gameFeedback").textContent=(ok?"Верно! ":"Не совсем. ")+data[3];if(ok){state.best=Math.max(state.best||0,100);save();}});
+}
+renderStats();
+if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js");

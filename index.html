@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#263a70">
+  <meta name="description" content="Română B2 — интерактивный курс румынского языка от A0 до B2">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Română B2</title>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">R</div><div><h1>Română B2</h1><p>Твой путь от A0 до B2</p></div></div>
+  <div class="level" id="level">A0 · Начало</div>
+</header>
+<main>
+  <section class="welcome card">
+    <div><p class="eyebrow">BUN VENIT!</p><h2>Румынский — шаг за шагом</h2>
+    <p>Понятные объяснения на русском, практика на румынском и постепенная подготовка к экзамену.</p></div>
+    <div class="progress-wrap"><div class="progress-label"><span>Общий прогресс</span><b id="progressText">0%</b></div><div class="track"><div id="progressBar"></div></div></div>
+  </section>
+  <nav class="tabs" aria-label="Разделы">
+    <button class="tab active" data-tab="today">Сегодня</button>
+    <button class="tab" data-tab="course">Курс</button>
+    <button class="tab" data-tab="practice">Практика</button>
+    <button class="tab" data-tab="stats">Прогресс</button>
+  </nav>
+  <section id="today" class="panel active">
+    <div class="section-head"><div><p class="eyebrow">УРОК 01 · A0</p><h2>Salut! Bună ziua!</h2><p class="muted">Приветствие и знакомство</p></div><span class="time">⏱ 120 минут</span></div>
+    <div class="lesson-grid">
+      <article class="lesson-card"><span class="num">01</span><h3>Разминка</h3><p>Повторяем слова и звуки.</p><span class="duration">15 минут</span></article>
+      <article class="lesson-card"><span class="num">02</span><h3>Грамматика</h3><p>Личные местоимения и глагол <i>a fi</i>.</p><span class="duration">25 минут</span></article>
+      <article class="lesson-card"><span class="num">03</span><h3>Новые слова</h3><p>Приветствия и знакомство.</p><span class="duration">20 минут</span></article>
+      <article class="lesson-card"><span class="num">04</span><h3>Аудирование</h3><p>Короткий диалог с медленным темпом.</p><span class="duration">20 минут</span></article>
+      <article class="lesson-card"><span class="num">05</span><h3>Игра</h3><p>Собираем фразы из слов.</p><span class="duration">20 минут</span></article>
+      <article class="lesson-card"><span class="num">06</span><h3>Закрепление</h3><p>Чтение, письмо и устная практика.</p><span class="duration">20 минут</span></article>
+    </div>
+    <button class="primary wide" id="startLesson">Начать урок</button>
+    <p class="small muted">Материалы курса будут расширяться по мере прохождения. Прогресс на этом устройстве сохраняется в браузере.</p>
+  </section>
+  <section id="course" class="panel">
+    <p class="eyebrow">ТВОЯ ПРОГРАММА</p><h2>8 месяцев до экзамена</h2>
+    <div id="months" class="months"></div>
+  </section>
+  <section id="practice" class="panel">
+    <p class="eyebrow">ТРЕНИРОВКА</p><h2>Практика и мини-игры</h2>
+    <div class="practice-list">
+      <button class="practice-item" data-game="words"><span>🧠</span><div><b>Словарная дуэль</b><small>Проверяй новые слова</small></div><span>›</span></button>
+      <button class="practice-item" data-game="grammar"><span>🧩</span><div><b>Грамматический конструктор</b><small>Собирай правильные предложения</small></div><span>›</span></button>
+      <button class="practice-item" data-game="dialog"><span>🎧</span><div><b>Пойми диалог</b><small>Читай и слушай короткие реплики</small></div><span>›</span></button>
+      <button class="practice-item" data-game="exam"><span>📝</span><div><b>Экзаменационный мини-тест</b><small>Лексика и грамматика уровня A0</small></div><span>›</span></button>
+    </div>
+    <div id="gameArea" class="card game-area"><p class="muted">Выбери тренировку выше — здесь появится задание.</p></div>
+  </section>
+  <section id="stats" class="panel">
+    <p class="eyebrow">ТВОИ РЕЗУЛЬТАТЫ</p><h2>Прогресс обучения</h2>
+    <div class="stats-grid"><div class="stat card"><b id="doneCount">0</b><span>уроков завершено</span></div><div class="stat card"><b id="streak">0</b><span>дней занятий</span></div><div class="stat card"><b id="bestScore">—</b><span>лучший результат</span></div></div>
+    <div class="card"><h3>Навыки</h3><p class="muted">Показатели будут заполняться после выполнения соответствующих заданий.</p><div class="skill"><span>Словарь</span><div class="track"><div style="width:0%"></div></div></div><div class="skill"><span>Грамматика</span><div class="track"><div style="width:0%"></div></div></div><div class="skill"><span>Аудирование</span><div class="track"><div style="width:0%"></div></div></div></div>
+  </section>
+</main>
+<footer>Română B2 <span>Учись регулярно, не спеши ❤️</span></footer>
+<dialog id="lessonDialog"><div class="dialog-head"><div><p class="eyebrow">УРОК 01 · ПЕРВОЕ ЗНАКОМСТВО</p><h2 id="lessonTitle">Salut! Bună ziua!</h2></div><button class="close" id="closeDialog" aria-label="Закрыть">×</button></div><div id="lessonContent"></div></dialog>
+<script src="app.js"></script>
+</body></html>
