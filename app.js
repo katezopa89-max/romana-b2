@@ -55,13 +55,20 @@ function playCharacterDialogue(script,lessonIndex=0){
   {name:"Блейз Забини",pitch:0.96,rate:0.98},
   {name:"Пэнси Паркинсон",pitch:1.2,rate:0.96},
   {name:"Астория Гринграсс",pitch:1.12,rate:0.88},
+  {name:"Северус Снейп",pitch:0.72,rate:0.82},
+  {name:"Альбус Дамблдор",pitch:0.82,rate:0.78},
+  {name:"Минерва Макгонагалл",pitch:1.08,rate:0.84},
+  {name:"Рубеус Хагрид",pitch:0.68,rate:0.78},
+  {name:"Филиус Флитвик",pitch:1.3,rate:0.9},
+  {name:"Помона Спраут",pitch:0.98,rate:0.82},
+  {name:"Ремус Люпин",pitch:0.9,rate:0.86},
   {name:"Гермиона Грейнджер",pitch:1.16,rate:0.93},
   {name:"Гарри Поттер",pitch:0.98,rate:0.96},
   {name:"Рон Уизли",pitch:0.84,rate:0.92},
   {name:"Луна Лавгуд",pitch:1.28,rate:0.84}
  ];
- // Первые аудирования — Том и Драко; затем знакомимся со всеми остальными.
- const pairs=[[0,1],[0,1],[1,2],[0,3],[1,4],[2,5],[3,6],[4,7],[5,8],[6,9]];
+ // В первых аудированиях — Том и Драко; затем появляются Снейп и преподаватели Хогвартса.
+ const pairs=[[0,1],[0,1],[6,1],[6,7],[8,9],[10,11],[12,6],[7,8],[6,10],[9,11],[2,3],[4,5],[13,14],[15,16],[6,8],[7,12],[10,9]];
  const pair=pairs[lessonIndex%pairs.length];
  const cast=pair.map(i=>characters[i]);
  const lines=script.split(/\\n|\n/).map(x=>x.replace(/^\\s*[—–-]\\s*/,"").trim()).filter(Boolean);
