@@ -85,6 +85,71 @@ const lessons=[
 — Это далеко?
 — Нет, близко. Спасибо!`,pron:"Унде есте гара? · Мерджь ынainte ши апой ла стынга · есте апроапе.",questions:[["Как сказать «Где аптека?»",["Unde este farmacia?","Cine este farmacia?","Ce este farmacia?"],0,"Unde — где: Unde este farmacia?"],["Что означает «în dreapta»?",["слева","справа","прямо"],1,"În dreapta — справа."]]}
 
+,{id:"lesson17",title:"Casa mea",subtitle:"Дом, комнаты и предметы",goal:"Назвать комнаты и простые предметы дома, описать своё жильё.",vocab:[["casă","дом","касэ"],["apartament","квартира","апартамент"],["cameră","комната","камера"],["bucătărie","кухня","букэтэрие"],["baie","ванная","байе"],["dormitor","спальня","дормитор"],["masă","стол","масэ"],["scaun","стул","скаун"],["pat","кровать","пат"],["fereastră","окно","ферастрэ"]],grammar:"Чтобы сказать, где находится предмет, используй <b>în</b> — в/внутри, <b>pe</b> — на, <b>sub</b> — под, <b>lângă</b> — рядом с. Например: Cartea este pe masă — Книга на столе. В описании жилья пригодится <b>are</b> — имеет/есть: Apartamentul are două camere — В квартире две комнаты.",examples:[["Locuiesc într-un apartament.","Я живу в квартире."],["Cartea este pe masă.","Книга на столе."],["Bucătăria este mică.","Кухня маленькая."],["Apartamentul are două camere.","В квартире две комнаты."]],listen:`— Unde este cartea?
+— Este pe masă, lângă fereastră.
+— Și unde este telefonul?
+— Este în dormitor.`,translation:`— Где книга?
+— Она на столе, рядом с окном.
+— А где телефон?
+— Он в спальне.`,pron:"Унде есте карта? · есте пе масэ · ын дормитор.",questions:[["Как сказать «на столе»?",["sub masă","pe masă","în masă"],1,"Pe masă — на столе."],["Что означает «bucătărie»?",["спальня","кухня","ванная"],1,"Bucătărie — кухня."]]},
+{id:"lesson18",title:"Al meu, a mea",subtitle:"Притяжательные местоимения",goal:"Говорить о своих и чужих вещах: мой, твой, его, её.",vocab:[["al meu","мой (м. р.)","ал меу"],["a mea","моя (ж. р.)","а мя"],["al tău","твой (м. р.)","ал тэу"],["a ta","твоя (ж. р.)","а та"],["al lui","его","ал луи"],["a ei","её","а ей"],["nostru / noastră","наш / наша","ностру / ноастрэ"],["lor","их","лор"]],grammar:"В румынском притяжательная форма согласуется с предметом, которым владеют. <b>Telefonul meu</b> — мой телефон; <b>cartea mea</b> — моя книга. Если существительное уже имеет определённый артикль, притяжательное слово обычно ставится после него: prietenul meu — мой друг. Формы al meu / a mea часто употребляются самостоятельно: Acesta este al meu — Это моё.",examples:[["Aceasta este cartea mea.","Это моя книга."],["Acesta este telefonul meu.","Это мой телефон."],["Unde este geanta ta?","Где твоя сумка?"],["Prietenii noștri sunt aici.","Наши друзья здесь."]],listen:`— Este acesta telefonul tău?
+— Nu, telefonul meu este pe masă.
+— Și cartea aceasta?
+— Cartea aceasta este a mea.`,translation:`— Это твой телефон?
+— Нет, мой телефон на столе.
+— А эта книга?
+— Эта книга моя.`,pron:"Есте телефонул тэу? · телефонул меу · картеа мя.",questions:[["«Моя книга»",["cartea meu","cartea mea","carte al meu"],1,"Cartea — женский род: mea."],["«Мой телефон»",["telefonul meu","telefonul mea","telefon mea"],0,"Telefonul — мужской род: meu."]]},
+{id:"lesson19",title:"Cumpărături",subtitle:"Магазин, цены и покупки",goal:"Спросить цену, назвать количество и вежливо купить нужное.",vocab:[["magazin","магазин","магазин"],["piață","рынок","пяцэ"],["cât costă?","сколько стоит?","кыт костэ"],["ieftin","дешёвый","йефтин"],["scump","дорогой","скумп"],["bani","деньги","бань"],["preț","цена","прец"],["vreau","я хочу","вреау"],["un kilogram","один килограмм","ун килограм"],["altceva","что-нибудь ещё","алтчева"]],grammar:"Для вопроса о цене используй <b>Cât costă?</b> — Сколько стоит? Если спрашиваешь о нескольких предметах: <b>Cât costă acestea?</b> — Сколько стоят эти? Вежливая просьба: <b>Aș vrea…</b> — Я бы хотел(а)…; <b>Vă rog</b> — пожалуйста. Слова <b>ieftin</b> и <b>scump</b> означают «дешёвый» и «дорогой».",examples:[["Cât costă pâinea?","Сколько стоит хлеб?"],["Aș vrea un kilogram de mere.","Я бы хотела килограмм яблок."],["Este prea scump.","Это слишком дорого."],["Mai doriți altceva?","Желаете что-нибудь ещё?"]],listen:`— Bună ziua! Cât costă merele?
+— Zece lei kilogramul.
+— Aș vrea un kilogram, vă rog.
+— Poftiți. Altceva?
+— Nu, mulțumesc.`,translation:`— Добрый день! Сколько стоят яблоки?
+— Десять леев за килограмм.
+— Я бы хотела килограмм, пожалуйста.
+— Пожалуйста. Что-нибудь ещё?
+— Нет, спасибо.`,pron:"Кыт костэ мареле? · Аш вря ун килограм · пофтиць.",questions:[["Как спросить «Сколько стоит?»",["Cât costă?","Unde este?","Cine este?"],0,"Cât costă? — Сколько стоит?"],["Что означает «ieftin»?",["дорогой","дешёвый","свежий"],1,"Ieftin — дешёвый."]]},
+{id:"lesson20",title:"Cum este vremea?",subtitle:"Погода и времена года",goal:"Описывать погоду и говорить о любимом времени года.",vocab:[["vreme","погода","време"],["soare","солнце","соаре"],["ploaie","дождь","плоае"],["zăpadă","снег","зэпадэ"],["vânt","ветер","вынт"],["cald","тепло / жарко","калд"],["frig","холод","фриг"],["primăvară","весна","примэвэрэ"],["vară","лето","варэ"],["toamnă / iarnă","осень / зима","тоамнэ / ярнэ"]],grammar:"Погоду можно описать конструкцией <b>Este + прилагательное</b>: Este cald — тепло; Este frig — холодно. Для природных явлений часто используется <b>Este soare</b> — солнечно; <b>Plouă</b> — идёт дождь; <b>Ninge</b> — идёт снег. Вопрос: <b>Cum este vremea?</b> — Какая погода?",examples:[["Astăzi este frig.","Сегодня холодно."],["Vara este cald.","Летом тепло / жарко."],["Afară plouă.","На улице идёт дождь."],["Iarna ninge.","Зимой идёт снег."]],listen:`— Cum este vremea astăzi?
+— Este frig și bate vântul.
+— Plouă?
+— Nu, dar cerul este înnorat.`,translation:`— Какая сегодня погода?
+— Холодно и дует ветер.
+— Идёт дождь?
+— Нет, но небо облачное.`,pron:"Кум есте время эстэзи? · есте фриг · плоуа? · нынорат.",questions:[["Как сказать «идёт дождь»?",["Ninge","Plouă","Este soare"],1,"Plouă — идёт дождь."],["Что означает «iarnă»?",["весна","осень","зима"],2,"Iarnă — зима."]]},
+{id:"lesson21",title:"Corpul și sănătatea",subtitle:"Части тела и простые фразы о самочувствии",goal:"Назвать основные части тела и объяснить, что болит или что нужно.",vocab:[["cap","голова","кап"],["ochi","глаз","окь"],["mână","рука / кисть","мынэ"],["picior","нога","пичор"],["spate","спина","спате"],["stomac","живот / желудок","стомак"],["mă doare","у меня болит","мэ доаре"],["medic","врач","медик"],["farmacie","аптека","фармачие"],["ajutor","помощь","ажутор"]],grammar:"Полезная конструкция <b>Mă doare…</b> — У меня болит…: Mă doare capul — У меня болит голова. С множественным числом используется <b>Mă dor…</b>: Mă dor picioarele — У меня болят ноги. Чтобы сказать, что тебе нехорошо: <b>Nu mă simt bine</b> — Я плохо себя чувствую. Это языковой урок, а не медицинская консультация.",examples:[["Mă doare capul.","У меня болит голова."],["Mă dor picioarele.","У меня болят ноги."],["Nu mă simt bine.","Я плохо себя чувствую."],["Unde este farmacia?","Где аптека?"]],listen:`— Bună ziua. Nu mă simt bine.
+— Ce vă doare?
+— Mă doare capul.
+— Doriți să vorbiți cu un medic?
+— Da, vă rog.`,translation:`— Добрый день. Я плохо себя чувствую.
+— Что у вас болит?
+— У меня болит голова.
+— Вы хотите поговорить с врачом?
+— Да, пожалуйста.`,pron:"Ну мэ симт бине · че вэ доаре? · мэ доаре капул.",questions:[["Как сказать «У меня болят ноги»?",["Mă doare picioarele","Mă dor picioarele","Sunt picioarele"],1,"С множественным числом: mă dor."],["Что означает «Nu mă simt bine»?",["Я не знаю","Я плохо себя чувствую","Я не говорю"],1,"Nu mă simt bine — я плохо себя чувствую."]]},
+{id:"lesson22",title:"Pot să...?",subtitle:"Могу, хочу и нужно: модальные конструкции",goal:"Выражать возможность, желание и необходимость.",vocab:[["pot","я могу","пот"],["poți","ты можешь","поць"],["vreau","я хочу","вреау"],["vrei","ты хочешь","врей"],["trebuie","нужно / должен","требуе"],["pot să citesc","я могу читать","пот сэ читеск"],["vreau să învăț","я хочу учиться","вреау сэ ынвэц"],["trebuie să plec","мне нужно уйти","требуе сэ плек"]],grammar:"После <b>pot</b> (могу), <b>vreau</b> (хочу) и <b>trebuie</b> (нужно) часто используется конструкция <b>să + форма глагола</b>: Pot să citesc — Я могу читать; Vreau să învăț — Я хочу учиться; Trebuie să plec — Мне нужно уйти. Пока запоминай эти готовые модели целиком.",examples:[["Pot să vorbesc română.","Я могу говорить по-румынски."],["Vreau să beau apă.","Я хочу выпить воды."],["Trebuie să învăț.","Мне нужно заниматься."],["Poți să mă ajuți?","Ты можешь мне помочь?"]],listen:`— Poți să mă ajuți?
+— Da, sigur. Ce trebuie să fac?
+— Trebuie să citesc acest text.
+— Bine, pot să te ajut.`,translation:`— Ты можешь мне помочь?
+— Да, конечно. Что нужно сделать?
+— Мне нужно прочитать этот текст.
+— Хорошо, я могу тебе помочь.`,pron:"Поць сэ мэ ажуць? · да, сигур · требуе сэ читеск.",questions:[["Как сказать «Я хочу учиться»?",["Vreau să învăț","Pot să învăț","Trebuie învăț"],0,"Vreau să învăț — я хочу учиться."],["Что означает «trebuie»?",["могу","хочу","нужно"],2,"Trebuie — нужно / должен."]]},
+{id:"lesson23",title:"În weekend",subtitle:"Свободное время, хобби и приглашения",goal:"Рассказать о хобби и принять или отклонить простое приглашение.",vocab:[["timp liber","свободное время","тимп либер"],["hobby","хобби","хобби"],["a citi","читать","а чит"],["a asculta muzică","слушать музыку","а аскулта музикэ"],["a călători","путешествовать","а кэлэтори"],["a găti","готовить","а гэти"],["îmi place","мне нравится","ымь плаче"],["îmi plac","мне нравятся","ымь плак"],["Hai să...","Давай...","хай сэ"],["cu plăcere","с удовольствием","ку плэчере"]],grammar:"С глаголом «нравиться» есть две модели: <b>Îmi place</b> + действие в начальной форме или существительное в единственном числе: Îmi place să citesc — Мне нравится читать; Îmi place muzica — Мне нравится музыка. <b>Îmi plac</b> употребляется с существительным во множественном числе: Îmi plac cărțile — Мне нравятся книги. Приглашение: <b>Hai să…</b> — Давай…",examples:[["Îmi place să citesc.","Мне нравится читать."],["Îmi plac filmele.","Мне нравятся фильмы."],["Hai să mergem la cafenea!","Давай пойдём в кафе!"],["Cu plăcere!","С удовольствием!"]],listen:`— Ce faci în weekend?
+— Îmi place să citesc și să ascult muzică.
+— Hai să mergem la cinema!
+— Cu plăcere! La ce oră?`,translation:`— Что ты делаешь на выходных?
+— Мне нравится читать и слушать музыку.
+— Давай пойдём в кино!
+— С удовольствием! Во сколько?`,pron:"Че фачь ын уикенд? · ымь плаче сэ читеск · хай сэ мерджем.",questions:[["Что выбрать: Îmi ___ cărțile?",["place","plac","plăcea"],1,"Cărțile — множественное число, поэтому plac."],["Как перевести «Hai să mergem!»?",["Давай пойдём!","Я не хочу идти","Где мы?"],0,"Hai să… — давай сделаем что-либо."]]},
+{id:"lesson24",title:"Misiunea A1",subtitle:"Итоговое испытание Пуффендуя",goal:"Повторить ключевую лексику и грамматику блока A0–A1 и проверить понимание короткого диалога.",vocab:[["mă numesc","меня зовут","мэ нумеск"],["sunt din","я из","сунт дин"],["învăț","я учу(сь)","ынвэц"],["am","у меня есть","ам"],["îmi place","мне нравится","ымь плаче"],["pot să","я могу","пот сэ"],["trebuie să","мне нужно","требуе сэ"],["la ora","в ... часов","ла ора"]],grammar:"Это повторение, а не новая тема. Перед испытанием вспомни: <b>a fi</b> — sunt/ești/este; возраст — <b>Am … ani</b>; отрицание — <b>nu + глагол</b>; неопределённый артикль — <b>un/o</b>; прилагательное согласуется с существительным; время события — <b>la ora…</b>; возможность и желание — <b>pot să / vreau să</b>.",examples:[["Mă numesc Ana și sunt din Rusia.","Меня зовут Ана, и я из России."],["Am douăzeci de ani și sunt studentă.","Мне двадцать лет, и я студентка."],["Învăț română în fiecare zi.","Я учу румынский каждый день."],["Îmi place să citesc și pot să vorbesc puțin.","Мне нравится читать, и я могу немного говорить."]],listen:`— Bună! Cum te numești și de unde ești?
+— Mă numesc Ana și sunt din Rusia.
+— Ce faci în fiecare zi?
+— Studiez medicina și învăț limba română.
+— Îți place să înveți română?
+— Da! Vreau să vorbesc bine și pot să exersez în fiecare zi.`,translation:`— Привет! Как тебя зовут и откуда ты?
+— Меня зовут Ана, я из России.
+— Что ты делаешь каждый день?
+— Изучаю медицину и учу румынский язык.
+— Тебе нравится учить румынский?
+— Да! Я хочу хорошо говорить и могу практиковаться каждый день.`,pron:"Кум тэ нумешть ши де унде ешть? · ынвэц лимба ромынэ · пот сэ ексерсез.",questions:[["Выбери правильное: Eu ___ din Rusia.",["este","sunt","ești"],1,"С eu используется sunt."],["Как сказать «Мне нужно учиться»?",["Pot să învăț","Trebuie să învăț","Îmi place învăț"],1,"Trebuie să — нужно."],["Выбери правильную форму: două ...",["băieți","fete","băiat"],1,"Două fete — две девочки."]]}
+
 ];
 function renderLessonCards(){const host=$("#lessonLibrary");if(!host)return;host.innerHTML=lessons.map((l,i)=>'<button class="lesson-tile" data-lesson="'+i+'"><span class="lesson-tile-num">'+String(i+1).padStart(2,"0")+'</span><span class="lesson-tile-body"><b>'+l.title+'</b><small>'+l.subtitle+'</small></span><span class="lesson-tile-status">'+(state.completed.includes(l.id)?"✓":"↗")+'</span></button>').join("");host.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>openLesson(+b.dataset.lesson));}
 function openLesson(i){activeLesson=lessons[i];dialog.showModal();renderLesson(activeLesson);}
