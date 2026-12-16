@@ -55,7 +55,7 @@ function renderStats(){
 function switchTab(name){$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));$$(".panel").forEach(p=>p.classList.toggle("active",p.id===name))}
 $$(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $("#months").innerHTML=months.map((m,i)=>`<button class="month ${i===0?"current":""}" data-month="${i}"><b>${m[0]}</b><small>${m[1]}</small></button>`).join("");
-$(".month").forEach(b=>b.addEventListener("click",()=>{selectedMonth=+b.dataset.month;switchTab("course");const search=$("#lessonSearch");if(search)search.value="";applyLessonFilters();$("#lessonLibrary").scrollIntoView({behavior:"smooth",block:"start"});}));
+$$(".month").forEach(b=>b.addEventListener("click",()=>{selectedMonth=+b.dataset.month;switchTab("course");const search=$("#lessonSearch");if(search)search.value="";applyLessonFilters();$("#lessonLibrary").scrollIntoView({behavior:"smooth",block:"start"});}));
 $("#showAllLessons").onclick=()=>{selectedMonth=null;const search=$("#lessonSearch");if(search)search.value="";applyLessonFilters();$("#lessonLibrary").scrollIntoView({behavior:"smooth",block:"start"});};
 
 const dialog=$("#lessonDialog");
