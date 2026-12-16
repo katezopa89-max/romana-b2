@@ -38,12 +38,34 @@ const examples=l.examples.map(e=>'<p><b>'+e[0]+'</b> — '+e[1]+' <button class=
 const questions=l.questions.map((q,i)=>'<div class="lesson-step quiz-question"><h4>'+(i+1)+'. '+q[0]+'</h4>'+q[1].map((a,k)=>'<button class="answer" data-q="'+i+'" data-a="'+k+'">'+a+'</button>').join("")+'<p class="muted quiz-feedback" id="quiz-'+i+'"></p></div>').join("");
 $("#lessonTitle").textContent=l.title;
 $("#lessonContent").innerHTML='<p class="muted">'+l.subtitle+'</p><div class="lesson-step"><p class="eyebrow">ЦЕЛЬ ЗАНЯТИЯ</p><p>'+l.goal+'</p><p class="muted">План на 120 минут: 15 мин повторение · 25 мин грамматика · 20 мин слова · 20 мин аудирование · 20 мин упражнения · 20 мин речь и письмо.</p></div><div class="lesson-step"><h3>1. Слова и выражения</h3>'+vocab+'</div><div class="lesson-step"><h3>2. Грамматика простыми словами</h3><p>'+l.grammar+'</p></div><div class="lesson-step"><h3>3. Примеры</h3>'+examples+'</div><div class="lesson-step"><h3>4. Аудирование</h3><p class="muted">Сначала прослушай, не читая текст. Затем открой транскрипцию и проверь себя. Озвучивание использует голос, доступный в твоём браузере, а не гарантированно запись носителя.</p><button class="primary" id="playListening">▶ Прослушать румынский текст</button><details><summary>Показать транскрипцию и перевод</summary><p><b>Текст:</b></p><p>'+l.listen.replace(/\n/g,"<br>")+'</p><p><b>Приблизительное произношение:</b> '+l.pron+'</p><p><b>Перевод:</b></p><p>'+l.translation.replace(/\n/g,"<br>")+'</p></details></div><div class="lesson-step"><h3>5. Проверь себя</h3>'+questions+'</div><div class="lesson-step"><h3>6. Говорение и письмо</h3><p>Прочитай примеры вслух. Затем составь 3 собственных предложения по теме урока и произнеси их без подсказки.</p><textarea id="lessonWriting" rows="3" placeholder="Напиши свои предложения на румынском..."></textarea><p class="muted">Подсказка: сначала попробуй самостоятельно, затем сравни с примерами выше.</p></div><div class="dialog-actions"><button class="primary" id="completeLesson">Отметить урок как пройденный</button></div>';
-$("#playListening").onclick=()=>say(l.listen.replace(/\n/g," "));
+$("#playListening").onclick=()=>playCharacterDialogue(l.listen,Math.max(0,lessons.indexOf(l)));
 $("#lessonContent").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
 $("#lessonContent").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const qi=+b.dataset.q,ai=+b.dataset.a,q=l.questions[qi],ok=ai===q[2],group=$("#lessonContent").querySelectorAll('[data-q="'+qi+'"]');group.forEach(x=>{x.classList.remove("correct","wrong");if(+x.dataset.a===q[2])x.classList.add("correct")});$("#quiz-"+qi).textContent=(ok?"Верно! ":"Попробуй ещё раз. ")+q[3];if(ok){state.best=Math.max(state.best||0,100);save();}});
 $("#completeLesson").onclick=()=>{if(!state.completed.includes(l.id))state.completed.push(l.id);save();renderLessonCards();dialog.close();$("#startLesson").textContent=state.completed.includes("lesson1")?"Урок 1 пройден ✓":"Начать урок";};
 }
 function say(t){if("speechSynthesis"in window){let u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";speechSynthesis.speak(u)}else alert("Озвучивание не поддерживается этим браузером.");}
+function playCharacterDialogue(script,lessonIndex=0){
+ if(!("speechSynthesis"in window)){alert("Озвучивание не поддерживается этим браузером.");return;}
+ speechSynthesis.cancel();
+ const characters=[
+  [{name:"Гермиона",pitch:1.12,rate:0.88},{name:"Гарри",pitch:0.92,rate:0.94}],
+  [{name:"Рон",pitch:0.82,rate:0.91},{name:"Луна",pitch:1.22,rate:0.82}],
+  [{name:"Гарри",pitch:0.96,rate:0.92},{name:"Гермиона",pitch:1.1,rate:0.9}],
+  [{name:"Луна",pitch:1.2,rate:0.84},{name:"Рон",pitch:0.84,rate:0.9}]
+ ];
+ const cast=characters[lessonIndex%characters.length];
+ const lines=script.split(/\\n|\n/).map(x=>x.replace(/^\\s*[—–-]\\s*/,"").trim()).filter(Boolean);
+ const voices=speechSynthesis.getVoices();
+ const roVoices=voices.filter(v=>/^ro(-|_)/i.test(v.lang));
+ lines.forEach((line,i)=>{
+  const u=new SpeechSynthesisUtterance(line);
+  u.lang="ro-RO";
+  if(roVoices.length)u.voice=roVoices[i%roVoices.length];
+  u.pitch=cast[i%2].pitch;
+  u.rate=cast[i%2].rate;
+  speechSynthesis.speak(u);
+ });
+}
 $$(".practice-item").forEach(b=>b.onclick=()=>runGame(b.dataset.game));
 function runGame(type){let area=$("#gameArea");let data={
 words:["Как переводится «Mulțumesc»?",["Пожалуйста","Спасибо","Извините"],1,"Mulțumesc — спасибо."],
