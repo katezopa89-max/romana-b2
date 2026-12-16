@@ -56,3 +56,17 @@ footer{border-top:1px solid #4e412e;margin-top:45px;padding-top:20px;letter-spac
 dialog{background:linear-gradient(145deg,#242333,#121722);border:1px solid #a1844c;border-radius:8px}
 .lesson-step{background:#222434;border-color:#574a36;border-radius:6px}.lesson-step h3{color:#ecd7a8}.word{background:#302b29;border-color:#625038}
 @media(max-width:700px){.welcome{grid-template-columns:1fr;padding:22px}.welcome-seal{width:105px;height:105px;justify-self:start;margin:5px 0 0 8px}.welcome-seal b{font-size:27px}.welcome-seal span{font-size:10px}.sorting-card{align-items:flex-start;flex-wrap:wrap}.sorting-card .primary{margin-left:0;width:100%}.characters{grid-template-columns:repeat(2,1fr)}.house{min-height:125px}}
+
+.lesson-library{margin:28px 0}.lesson-library h2{margin:0 0 5px}
+.lesson-library-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}
+.lesson-tile{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;background:linear-gradient(120deg,#292638,#171923);border:1px solid #625137;border-radius:7px;color:#f4ead6;cursor:pointer;min-width:0}
+.lesson-tile:hover{border-color:#e0bf70;transform:translateY(-1px)}
+.lesson-tile-num{font-size:21px;color:#d9bd79;font-weight:700;min-width:28px}
+.lesson-tile-body{display:flex;flex-direction:column;min-width:0}.lesson-tile-body b{font-size:14px}.lesson-tile-body small{font:11px Arial,sans-serif;color:#c0b7a5;margin-top:3px}
+.lesson-tile-status{margin-left:auto;color:#e3c77f;font-size:19px}
+.audio-btn{border:1px solid #705d3c;background:#302b29;color:#f4dfb0;border-radius:5px;padding:3px 7px;cursor:pointer}
+.lesson-step details{margin-top:12px;padding:12px;background:#171b28;border:1px solid #5b4b32;border-radius:6px}
+.lesson-step summary{cursor:pointer;color:#e6cc8e}
+.lesson-step textarea{width:100%;margin-top:8px;padding:10px;border:1px solid #665638;border-radius:6px;background:#111722;color:#f4ead6;font:14px/1.5 Arial,sans-serif;resize:vertical}
+.quiz-question h4{margin:0 0 8px;color:#f0dfb8}
+@media(max-width:650px){.lesson-library-grid{grid-template-columns:1fr}}
