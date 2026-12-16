@@ -1,0 +1,6 @@
+{
+  "appId": "com.romana.b2.academy",
+  "appName": "Română B2",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
