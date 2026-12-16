@@ -38,10 +38,29 @@ words:["Как переводится «Mulțumesc»?",["Пожалуйста","
 grammar:["Выбери правильное: Eu ___ studentă.",["este","sunt","ești"],1,"Eu sunt — я есть / я являюсь."],
 dialog:["Что означает «Cum te cheamă?»?",["Как тебя зовут?","Сколько тебе лет?","Откуда ты?"],0,"Cum te cheamă? — Как тебя зовут?"],
 exam:["Выбери перевод слова «apă».",["хлеб","вода","молоко"],1,"Apă — вода."],
-wizard:["Гермиона спрашивает: «Cum te numești?» Что ответить?",["Mă numesc Ana.","Bună seara!","La revedere!"],0,"Mă numesc Ana — Меня зовут Ана. Это оригинальный учебный диалог, не цитата из книг."]
+wizard:["Гермиона спрашивает: «Cum te numești?» Что ответить?",["Mă numesc Ana.","Bună seara!","La revedere!"],0,"Mă numesc Ana — Меня зовут Ана. Это оригинальный учебный диалог."]
 }[type];
 area.innerHTML=`<p class="eyebrow">МИНИ-ЗАДАНИЕ</p><h3>${data[0]}</h3>${data[1].map((x,i)=>`<button class="answer" data-i="${i}">${x}</button>`).join("")}<p id="gameFeedback" class="muted"></p>`;
 area.querySelectorAll("button").forEach(b=>b.onclick=()=>{let ok=+b.dataset.i===data[2];area.querySelectorAll("button").forEach(x=>x.classList.remove("correct","wrong"));b.classList.add(ok?"correct":"wrong");$("#gameFeedback").textContent=(ok?"Верно! ":"Не совсем. ")+data[3];if(ok){state.best=Math.max(state.best||0,100);save();}});
 }
 renderStats();
 if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js");
+
+/* Распределяющая шляпа: учебная мини-диагностика, результат не влияет на доступ к урокам */
+const hatQuestions=[
+{q:"Что тебе интереснее всего в изучении языка?",a:["Надёжно освоить основы","Разобраться, почему всё устроено именно так","Смело говорить, даже если ошибаюсь","Дойти до сложного уровня и мастерства"]},
+{q:"Как ты обычно подходишь к трудной задаче?",a:["Делаю понемногу, но регулярно","Ищу закономерности и объяснения","Пробую несколько вариантов","Составляю стратегию и иду к цели"]},
+{q:"Какое качество тебе ближе?",a:["Терпение","Любознательность","Смелость","Решительность"]}
+];
+const houseResults=[
+{name:"Пуффендуй",emoji:"🦡",color:"huffle",desc:"Твой путь начинается с крепкой базы. Терпение и регулярность помогут освоить A0–A1."},
+{name:"Когтевран",emoji:"🦅",color:"raven",desc:"Тебе подойдёт путь исследователя: грамматика, закономерности и чтение на A1–A2."},
+{name:"Гриффиндор",emoji:"🦁",color:"gryff",desc:"Твой девиз — практика без страха ошибок. Разговоры и самостоятельная речь на A2–B1."},
+{name:"Слизерин",emoji:"🐍",color:"slyth",desc:"Ты нацелена на результат: сложные тексты, аргументация и подготовка к B2."}
+];
+$("#sortingHat").onclick=()=>{
+ let step=0,score=[0,0,0,0];const out=$("#sortingResult");out.hidden=false;
+ function show(){if(step>=hatQuestions.length){const ix=score.indexOf(Math.max(...score));const r=houseResults[ix];out.innerHTML='<div style="font-size:42px">'+r.emoji+'</div><p class="eyebrow">ШЛЯПА СДЕЛАЛА СВОЙ ВЫБОР</p><h2>'+r.name+'</h2><p>'+r.desc+'</p><p class="muted">Это игровое распределение. Все четыре факультета и все уроки доступны независимо от результата.</p><button class="primary" id="hatAgain">Пройти ещё раз</button>';$("#hatAgain").onclick=()=>{step=0;score=[0,0,0,0];show()};out.scrollIntoView({behavior:"smooth",block:"center"});return;}
+ const q=hatQuestions[step];out.innerHTML='<p class="eyebrow">ВОПРОС '+(step+1)+' ИЗ '+hatQuestions.length+'</p><h3>'+q.q+'</h3>'+q.a.map((a,i)=>'<button class="answer" data-house="'+i+'">'+a+'</button>').join('');out.querySelectorAll("button").forEach(b=>b.onclick=()=>{score[+b.dataset.house]++;step++;show()});}
+ show();out.scrollIntoView({behavior:"smooth",block:"center"});
+};
