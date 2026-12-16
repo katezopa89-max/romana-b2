@@ -6,8 +6,14 @@ on:
     paths:
       - 'index.html'
       - 'app.js'
+      - 'advanced-lessons.js'
       - 'auth.js'
       - 'styles.css'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'icon-192.png'
+      - 'icon-512.png'
+      - 'supabase-config.js'
       - 'capacitor.config.json'
       - 'package.json'
       - '.github/workflows/build-android.yml'
@@ -25,6 +31,10 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm install
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html app.js advanced-lessons.js auth.js styles.css sw.js manifest.webmanifest supabase-config.js icon-192.png icon-512.png www/
       - name: Add Android platform
         run: npx cap add android
       - name: Sync web app
