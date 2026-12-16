@@ -268,7 +268,7 @@ function renderLesson(l){
  '<div class="lesson-step"><h3>5. Проверка понимания и грамматики</h3><p class="muted">Выбери ответ. После ошибки прочитай объяснение и попробуй ещё раз.</p>'+questions+'</div>'+
  '<div class="lesson-step"><h3>6. Словарный тренажёр</h3><p class="muted">Дополнительные задания по словам этого урока.</p>'+vocabPractice+'</div>'+
  '<div class="lesson-step"><h3>7. Перевод предложений</h3><p class="muted">Сначала переведи самостоятельно, затем открой эталонный вариант.</p>'+translationPractice+'</div>'+
- '<div class="lesson-step"><h3>8. Письмо</h3><p>'+writingPrompt+'</p><textarea id="lessonWriting" rows="6" placeholder="Напиши свой ответ на румынском..."></textarea><p class="muted">Черновик автоматически сохраняется на этом устройстве и синхронизируется с аккаунтом при входе.</p><details><summary>Чек-лист самопроверки</summary><ul><li>Я ответила на тему, а не ушла в сторону.</li><li>Я использовала лексику урока.</li><li>Я проверила род, число и форму глагола.</li><li>Я связала предложения словами și, dar, pentru că или другими подходящими союзами.</li><li>Я перечитала текст и исправила очевидные ошибки.</li></ul></details></div>'+
+ '<div class="lesson-step"><h3>8. Письмо</h3><p>'+writingPrompt+'</p><textarea id="lessonWriting" rows="6" placeholder="Напиши свой ответ на румынском..."></textarea><p class="muted">Черновик автоматически сохраняется на этом устройстве и синхронизируется с аккаунтом при входе.</p><button class="secondary" id="markOutput">Отметить письменную и устную практику</button><p class="muted" id="outputFeedback"></p><details><summary>Чек-лист самопроверки</summary><ul><li>Я ответила на тему, а не ушла в сторону.</li><li>Я использовала лексику урока.</li><li>Я проверила род, число и форму глагола.</li><li>Я связала предложения словами și, dar, pentru că или другими подходящими союзами.</li><li>Я перечитала текст и исправила очевидные ошибки.</li></ul></details></div>'+
  '<div class="lesson-step"><h3>9. Говорение</h3><p>Прочитай диалог вслух по ролям. Затем закрой транскрипцию и перескажи его своими словами в 4–6 предложениях.</p><button class="secondary" id="playExamples">🔊 Прослушать примеры</button><p class="muted">Задача: говорить целыми фразами, не останавливаясь после каждого слова. Если забыла слово — попробуй объяснить его другими словами.</p></div>'+
  '<div class="lesson-step"><h3>10. Итог урока</h3><p>Перед завершением проверь, что можешь:</p><ul><li>объяснить основное грамматическое правило;</li><li>вспомнить большую часть новых слов;</li><li>понять общий смысл диалога;</li><li>составить собственные фразы по теме.</li></ul></div>'+
  '<div class="dialog-actions"><button class="primary" id="completeLesson">Отметить урок как пройденный</button></div>';
@@ -277,6 +277,7 @@ function renderLesson(l){
  writing.addEventListener("input",()=>{state.drafts[l.id]=writing.value;localStorage.setItem("romanaB2",JSON.stringify(state));window.dispatchEvent(new CustomEvent("romana:state-changed",{detail:state}));});
  $("#playListening").onclick=()=>playCharacterDialogue(l.listen,Math.max(0,lessonIndex));
  $("#playExamples").onclick=()=>playCharacterDialogue(l.examples.map(x=>x[0]).join("\n"),Math.max(0,lessonIndex));
+ $("#markOutput").onclick=()=>{if(writing.value.trim().length<30){$("#outputFeedback").textContent="Добавь несколько полных предложений, затем отметь практику.";return;}recordSkill("output",true);$("#outputFeedback").textContent="Практика отмечена. Отличная работа!";markStudyDay();};
  $("#lessonContent").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
  $("#lessonContent").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{
   const qi=+b.dataset.q,ai=+b.dataset.a,q=l.questions[qi],ok=ai===q[2],group=$("#lessonContent").querySelectorAll('[data-q="'+qi+'"]');
@@ -404,7 +405,7 @@ function runGame(type){
   function showA2(){
    if(step>=bank.length){const percent=Math.round(score/bank.length*100);state.best=Math.max(state.best||0,percent);save();area.innerHTML='<p class="eyebrow">КОНТРОЛЬНАЯ КОГТЕВРАНА · A1–A2</p><h3>Результат: '+score+' из '+bank.length+' ('+percent+'%)</h3><p>'+(percent>=80?'Отлично! Преподаватели Когтеврана довольны.':'Хорошая попытка. Снейп велел повторить ошибки — и, пожалуй, он прав.')+'</p><p class="muted">Порог прохождения — 80%. Это тренировочный тест, не официальный сертификат CEFR.</p><button class="primary" id="a2Again">Пересдать экзамен</button>';$("#a2Again").onclick=()=>runGame("examA2");return;}
    const q=bank[step];area.innerHTML='<p class="eyebrow">ЭКЗАМЕН A1–A2 · ВОПРОС '+(step+1)+' ИЗ '+bank.length+'</p><h3>'+q[0]+'</h3>'+q[1].map((x,i)=>'<button class="answer" data-a2="'+i+'">'+x+'</button>').join("")+'<p id="a2Feedback" class="muted"></p>';
-   area.querySelectorAll("[data-a2]").forEach(b=>b.onclick=()=>{const chosen=+b.dataset.a2,correct=chosen===q[2];area.querySelectorAll("[data-a2]").forEach(x=>{x.disabled=true;if(+x.dataset.a2===q[2])x.classList.add("correct")});if(correct)score++;$("#a2Feedback").textContent=(correct?"Верно! ":"Не совсем. ")+q[3];const next=document.createElement("button");next.className="primary";next.textContent=step===bank.length-1?"Узнать результат":"Следующий вопрос";next.onclick=()=>{step++;showA2()};area.appendChild(next);});
+   area.querySelectorAll("[data-a2]").forEach(b=>b.onclick=()=>{const chosen=+b.dataset.a2,correct=chosen===q[2];area.querySelectorAll("[data-a2]").forEach(x=>{x.disabled=true;if(+x.dataset.a2===q[2])x.classList.add("correct")});if(correct)score++;$("#a2Feedback").textContent=(correct?"Верно! ":"Не совсем. ")+q[3];recordSkill("grammar",correct);const next=document.createElement("button");next.className="primary";next.textContent=step===bank.length-1?"Узнать результат":"Следующий вопрос";next.onclick=()=>{step++;showA2()};area.appendChild(next);});
   }
   showA2();return;
  }
@@ -412,7 +413,7 @@ function runGame(type){
   const script="— Severus, ce ai făcut ieri?\\n— Am corectat temele și am citit trei eseuri.\\n— Ce o să faci mâine?\\n— O să pregătesc un test. Sper că elevii vor fi atenți.\\n— Desigur, domnule profesor!";
   area.innerHTML='<p class="eyebrow">АУДИРОВАНИЕ · КОГТЕВРАН</p><h3>Разговор после урока</h3><p class="muted">Сначала прослушай диалог без текста. Затем ответь на вопросы и открой транскрипцию.</p><button class="primary" id="playA2Listening">▶ Слушать диалог</button><div class="lesson-step"><h4>Вопрос 1. Что профессор делал вчера?</h4><button class="answer" data-lq="0">Готовил тест</button><button class="answer" data-lq="1">Проверял работы и читал эссе</button><p class="muted" id="lf1"></p></div><div class="lesson-step"><h4>Вопрос 2. Что он будет делать завтра?</h4><button class="answer" data-lq="2">Готовить тест</button><button class="answer" data-lq="3">Ехать в город</button><p class="muted" id="lf2"></p></div><details><summary>Показать транскрипцию и перевод</summary><p>'+script.replace(/\\n/g,"<br>")+'</p><p><b>Перевод:</b> — Северус, что ты делал вчера? — Я проверял работы и прочитал три эссе. — Что ты будешь делать завтра? — Я подготовлю тест. Надеюсь, ученики будут внимательны. — Конечно, профессор!</p></details>';
   $("#playA2Listening").onclick=()=>playCharacterDialogue(script,24);
-  area.querySelectorAll("[data-lq]").forEach(b=>b.onclick=()=>{const n=+b.dataset.lq,correct=(n===1||n===2);const group=b.parentElement.querySelectorAll("[data-lq]");group.forEach(x=>{x.disabled=true;if(+x.dataset.lq===(n<2?1:2))x.classList.add("correct")});$("#"+(n<2?"lf1":"lf2")).textContent=correct?"Верно!":"Не совсем. Открой транскрипцию и послушай ещё раз.";});
+  area.querySelectorAll("[data-lq]").forEach(b=>b.onclick=()=>{const n=+b.dataset.lq,correct=(n===1||n===2);const group=b.parentElement.querySelectorAll("[data-lq]");group.forEach(x=>{x.disabled=true;if(+x.dataset.lq===(n<2?1:2))x.classList.add("correct")});$("#"+(n<2?"lf1":"lf2")).textContent=correct?"Верно!":"Не совсем. Открой транскрипцию и послушай ещё раз.";recordSkill("listening",correct);});
   return;
  }
  if(type==="exam"){
@@ -442,7 +443,7 @@ function runGame(type){
     const chosen=+b.dataset.exam,correct=chosen===q[2];
     area.querySelectorAll("[data-exam]").forEach(x=>{x.disabled=true;if(+x.dataset.exam===q[2])x.classList.add("correct");});
     if(correct)score++;
-    $("#examFeedback").textContent=(correct?"Верно! ":"Не совсем. ")+q[3];
+    $("#examFeedback").textContent=(correct?"Верно! ":"Не совсем. ")+q[3];recordSkill("grammar",correct);
     const next=document.createElement("button");next.className="primary";next.textContent=step===bank.length-1?"Узнать результат":"Следующий вопрос";next.onclick=()=>{step++;showExam();};area.appendChild(next);
    });
   }
