@@ -13,6 +13,7 @@ let state;
 try{state=JSON.parse(localStorage.getItem("romanaB2")||"{}");}catch(error){state={};}
 state.completed=Array.isArray(state.completed)?state.completed:[];
 state.streak=Number(state.streak)||0;
+state.best=typeof state.best==="number"?state.best:null;
 state.reminderEnabled=!!state.reminderEnabled;
 state.skillScores=state.skillScores||{vocab:{correct:0,total:0},grammar:{correct:0,total:0},listening:{correct:0,total:0},output:{correct:0,total:0}};
 state.drafts=state.drafts||{};
@@ -24,6 +25,7 @@ function markStudyDay(){const today=localDateKey();if(state.lastStudyDate===toda
 function renderStats(){
  const n=state.completed.length;
  $("#doneCount").textContent=n;
+ const levelLabel=$("#level");if(levelLabel)levelLabel.textContent=n>=56?"B2 · Пройдено":n>=48?"B1–B2 · Продвинутый":n>=38?"B1 · Уверенность":n>=32?"A2 · Переход":n>=24?"A1–A2 · Основы":"A0 · Начало";
  $("#bestScore").textContent=state.best===null?"—":state.best+"%";
  const p=Math.round(n/lessons.length*100);
  $("#progressText").textContent=p+"%";
