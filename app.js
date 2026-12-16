@@ -234,11 +234,7 @@ function renderLessonCards(){
  const search=$("#lessonSearch");
  if(search&&!search.dataset.bound){
   search.dataset.bound="1";
-  search.addEventListener("input",()=>{
-   const q=search.value.trim().toLowerCase();applyLessonFilters();
-   host.querySelectorAll(".faculty-divider").forEach(div=>{let next=div.nextElementSibling,visible=false;while(next&&!next.classList.contains("faculty-divider")){if(!next.hidden)visible=true;next=next.nextElementSibling;}div.hidden=!visible;});
-   const count=$("#lessonSearchCount");if(count)count.textContent=q?"Найдено уроков: "+shown:"Доступно уроков: "+lessons.length;
-  });
+  search.addEventListener("input",()=>applyLessonFilters());
  }
  const count=$("#lessonSearchCount");if(count)count.textContent="Доступно уроков: "+lessons.length;
 }
