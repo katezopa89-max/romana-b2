@@ -22,7 +22,6 @@
   const {error:saveError}=await client.from("profiles").upsert({id:user.id,display_name:user.user_metadata?.full_name||user.email,progress,updated_at:new Date().toISOString()});
   if(saveError)say("Аккаунт работает, но не удалось сохранить прогресс: "+saveError.message);
   else say("Ты вошла! Прогресс сохранён в облаке. Можно продолжать на другом устройстве.");
-  window.location.reload();
  };
  const scheduleSync=()=>{if(!client||!user)return;clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{const {error}=await client.from("profiles").upsert({id:user.id,display_name:user.user_metadata?.full_name||user.email,progress:localState(),updated_at:new Date().toISOString()});if(error)say("Не удалось синхронизировать прогресс. Проверь соединение.");},1200);};
  $("#accountOpen").addEventListener("click",()=>dialog.showModal());
