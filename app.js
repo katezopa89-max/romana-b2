@@ -212,15 +212,49 @@ function playCharacterDialogue(script,lessonIndex=0){
  });
 }
 $$(".practice-item").forEach(b=>b.onclick=()=>runGame(b.dataset.game));
-function runGame(type){let area=$("#gameArea");let data={
-words:["Как переводится «Mulțumesc»?",["Пожалуйста","Спасибо","Извините"],1,"Mulțumesc — спасибо."],
-grammar:["Выбери правильное: Eu ___ studentă.",["este","sunt","ești"],1,"Eu sunt — я есть / я являюсь."],
-dialog:["Что означает «Cum te cheamă?»?",["Как тебя зовут?","Сколько тебе лет?","Откуда ты?"],0,"Cum te cheamă? — Как тебя зовут?"],
-exam:["Выбери перевод слова «apă».",["хлеб","вода","молоко"],1,"Apă — вода."],
-wizard:["Гермиона спрашивает: «Cum te numești?» Что ответить?",["Mă numesc Ana.","Bună seara!","La revedere!"],0,"Mă numesc Ana — Меня зовут Ана. Это оригинальный учебный диалог."]
-}[type];
-area.innerHTML=`<p class="eyebrow">МИНИ-ЗАДАНИЕ</p><h3>${data[0]}</h3>${data[1].map((x,i)=>`<button class="answer" data-i="${i}">${x}</button>`).join("")}<p id="gameFeedback" class="muted"></p>`;
-area.querySelectorAll("button").forEach(b=>b.onclick=()=>{let ok=+b.dataset.i===data[2];area.querySelectorAll("button").forEach(x=>x.classList.remove("correct","wrong"));b.classList.add(ok?"correct":"wrong");$("#gameFeedback").textContent=(ok?"Верно! ":"Не совсем. ")+data[3];if(ok){state.best=Math.max(state.best||0,100);save();}});
+function runGame(type){
+ let area=$("#gameArea");
+ if(type==="exam"){
+  const bank=[
+   ["Как сказать «Меня зовут Мария»?",["Mă numesc Maria","Sunt Maria ani","Am Maria"],0,"Mă numesc… — Меня зовут…"],
+   ["Выбери правильную форму: Tu ___ student.",["sunt","ești","este"],1,"С tu используется ești."],
+   ["Как сказать «Мне 20 лет»?",["Sunt douăzeci ani","Am douăzeci de ani","Este douăzeci"],1,"Возраст: Am + число + de ani."],
+   ["Какой артикль нужен: ___ carte?",["un","o","doi"],1,"Carte — женский род: o carte."],
+   ["Выбери правильную форму: o fată ...",["bun","bună","buni"],1,"Fată — женский род: bună."],
+   ["Что означает «Nu înțeleg»?",["Я понимаю","Я не понимаю","Я не знаю"],1,"Nu перед глаголом образует отрицание."],
+   ["Как сказать «Я пью воду»?",["Beau apă","Mănânc apă","Fac apă"],0,"Beau — я пью."],
+   ["Что означает «Cât costă?»",["Где находится?","Сколько стоит?","Который час?"],1,"Cât costă? — Сколько стоит?"],
+   ["Как сказать «Мне нравится читать»?",["Îmi place să citesc","Îmi plac să citesc","Vreau citesc"],0,"Îmi place să + глагол."],
+   ["Выбери перевод «Trebuie să învăț»",["Я могу учиться","Мне нужно учиться","Я люблю учиться"],1,"Trebuie să — нужно."]
+  ];
+  let step=0,score=0;
+  function showExam(){
+   if(step>=bank.length){
+    const percent=Math.round(score/bank.length*100);
+    state.best=Math.max(state.best||0,percent);save();
+    area.innerHTML='<p class="eyebrow">ИСПЫТАНИЕ ЗАВЕРШЕНО</p><h3>Результат: '+score+' из '+bank.length+' ('+percent+'%)</h3><p>'+(percent>=80?'Отличная работа! Ты уверенно повторила основы.':'Неплохо! Посмотри ошибки и попробуй ещё раз.')+'</p><p class="muted">Ориентир для успешного прохождения этой тренировочной версии — 80%. Это учебная проверка, не официальный сертификат CEFR.</p><button class="primary" id="examAgain">Пройти ещё раз</button>';
+    $("#examAgain").onclick=()=>runGame("exam");return;
+   }
+   const q=bank[step];
+   area.innerHTML='<p class="eyebrow">ИСПЫТАНИЕ A1 · ВОПРОС '+(step+1)+' ИЗ '+bank.length+'</p><h3>'+q[0]+'</h3>'+q[1].map((x,i)=>'<button class="answer" data-exam="'+i+'">'+x+'</button>').join("")+'<p id="examFeedback" class="muted"></p>';
+   area.querySelectorAll("[data-exam]").forEach(b=>b.onclick=()=>{
+    const chosen=+b.dataset.exam,correct=chosen===q[2];
+    area.querySelectorAll("[data-exam]").forEach(x=>{x.disabled=true;if(+x.dataset.exam===q[2])x.classList.add("correct");});
+    if(correct)score++;
+    $("#examFeedback").textContent=(correct?"Верно! ":"Не совсем. ")+q[3];
+    const next=document.createElement("button");next.className="primary";next.textContent=step===bank.length-1?"Узнать результат":"Следующий вопрос";next.onclick=()=>{step++;showExam();};area.appendChild(next);
+   });
+  }
+  showExam();return;
+ }
+ let data={
+ words:["Как переводится «Mulțumesc»?",["Пожалуйста","Спасибо","Извините"],1,"Mulțumesc — спасибо."],
+ grammar:["Выбери правильное: Eu ___ studentă.",["este","sunt","ești"],1,"Eu sunt — я есть / я являюсь."],
+ dialog:["Что означает «Cum te cheamă?»?",["Как тебя зовут?","Сколько тебе лет?","Откуда ты?"],0,"Cum te cheamă? — Как тебя зовут."],
+ wizard:["Гермиона спрашивает: «Cum te numești?» Что ответить?",["Mă numesc Ana.","Bună seara!","La revedere!"],0,"Mă numesc Ana — Меня зовут Ана. Это оригинальный учебный диалог."]
+ }[type];
+ area.innerHTML='<p class="eyebrow">МИНИ-ЗАДАНИЕ</p><h3>'+data[0]+'</h3>'+data[1].map((x,i)=>'<button class="answer" data-i="'+i+'">'+x+'</button>').join("")+'<p id="gameFeedback" class="muted"></p>';
+ area.querySelectorAll("button").forEach(b=>b.onclick=()=>{let ok=+b.dataset.i===data[2];area.querySelectorAll("button").forEach(x=>x.classList.remove("correct","wrong"));b.classList.add(ok?"correct":"wrong");$("#gameFeedback").textContent=(ok?"Верно! ":"Не совсем. ")+data[3];if(ok){state.best=Math.max(state.best||0,100);save();}});
 }
 renderStats();
 renderLessonCards();
