@@ -104,3 +104,18 @@ dialog{background:linear-gradient(145deg,#242333,#121722);border:1px solid #a184
 .google-button{background:#f5f2eb;color:#252525;border-color:#ddd;margin-top:4px}.text-button{background:none;border:0;color:#d8b66a;text-decoration:underline;padding:7px;cursor:pointer;font:12px Arial,sans-serif}
 .auth-status{padding:10px;border:1px solid #46536b;border-radius:8px;background:#0c1421;color:#c6d3e6;font-size:12px;line-height:1.5}.auth-privacy{font-size:10px;color:#8f9aae;margin:0}
 @media(max-width:520px){.top{align-items:flex-start}.header-actions{flex-direction:column;align-items:flex-end;gap:6px}.account-button{padding:7px 10px}.account-button span{display:inline}}
+
+/* Course search, progress metrics and richer lesson controls */
+.search-label{display:block;margin:18px 0 7px;color:#e6d5b1;font:600 12px Arial,sans-serif}
+.lesson-search{width:100%;padding:13px 15px;border:1px solid #665638;border-radius:12px;background:#111722;color:#f4ead6;font:14px Arial,sans-serif;outline:none}
+.lesson-search:focus{border-color:#e0bf70;box-shadow:0 0 0 3px #d8b66a22}
+.lesson-tile[hidden],.faculty-divider[hidden]{display:none}
+.skill{grid-template-columns:110px minmax(0,1fr) 42px}
+.skill>b{font:12px Arial,sans-serif;color:#d9bd7d;text-align:right}
+.secondary{background:#26364d;color:#f4ead6;border:1px solid #667b9a;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+.secondary:hover,.practice-item:hover{border-color:#d8b66a}
+.lesson-step ul{padding-left:22px;color:#c5ccda}
+.lesson-step li{margin:5px 0}
+.lesson-step .answer:disabled{opacity:.82;cursor:default}
+.audio-btn{border:1px solid #665638;background:#1a2639;color:#f0d99f;border-radius:8px;padding:5px 9px;margin-left:6px;cursor:pointer}
+@media(max-width:520px){.skill{grid-template-columns:90px minmax(0,1fr) 38px}.lesson-search{font-size:16px}}
