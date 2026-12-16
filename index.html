@@ -14,7 +14,7 @@
 <body>
 <header class="top">
   <div class="brand"><div class="logo" aria-label="Герб академии">✦</div><div><h1>Română B2</h1><p>Академия румынского языка · Школа магии</p></div></div>
-  <div class="level" id="level">A0 · Начало</div>
+  <div class="header-actions"><div class="level" id="level">A0 · Начало</div><button class="account-button" id="accountOpen" type="button">♙ <span id="accountButtonLabel">Войти</span></button></div>
 </header>
 <main>
   <section class="welcome card">
@@ -79,6 +79,10 @@
   </section>
 </main>
 <footer><span>✦ ROMÂNĂ B2 · ACADEMIA DE MAGIE ✦</span><span>Учись регулярно, и магия языка откроется тебе.</span></footer>
+<dialog id="accountDialog" class="account-dialog"><div class="dialog-head"><div><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h2>Вход в Академию</h2></div><button class="close" id="accountClose" aria-label="Закрыть">×</button></div><div class="account-body"><p class="muted" id="authIntro">Создай аккаунт, чтобы сохранять прогресс и открывать курс на разных устройствах.</p><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Минимум 8 символов"><label for="authName">Имя в Академии <span class="muted">(для регистрации)</span></label><input id="authName" type="text" autocomplete="name" placeholder="Как к тебе обращаться"><div class="auth-actions"><button class="primary" id="authSubmit" type="button">Войти</button><button class="secondary" id="authMode" type="button">Создать аккаунт</button></div><button class="google-button" id="googleAuth" type="button">G&nbsp; Продолжить с Google</button><button class="text-button" id="forgotPassword" type="button">Забыли пароль?</button><button class="text-button" id="authSignOut" type="button" hidden>Выйти из аккаунта</button><p class="auth-status" id="authStatus" role="status" aria-live="polite">Аккаунт пока не подключён к серверу. Сначала настроим базу данных.</p><p class="auth-privacy">Пароль обрабатывается Supabase Auth. Не используй пароль от почты или других важных аккаунтов.</p></div></dialog>
 <dialog id="lessonDialog"><div class="dialog-head"><div><p class="eyebrow">УРОК 01 · ПЕРВОЕ ЗНАКОМСТВО</p><h2 id="lessonTitle">Salut! Bună ziua!</h2></div><button class="close" id="closeDialog" aria-label="Закрыть">×</button></div><div id="lessonContent"></div></dialog>
 <script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="auth.js"></script>
 </body></html>
