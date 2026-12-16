@@ -346,6 +346,43 @@ $$(".practice-item").forEach(b=>b.onclick=()=>runGame(b.dataset.game));
 function runGame(type){
  let area=$("#gameArea");
 
+ if(type==="examB2"){
+  const bank=[
+   ["Alege forma corectă: Este important ___ regulile.",["înțeleg","să înțelegem","înțeles"],1,"После este important нужна конструкция să + conjunctiv."],
+   ["Alege varianta condițională: Dacă aș avea timp, ___ mai mult.",["călătoresc","aș călători","am călătorit"],1,"Dacă aș avea... aș călători — гипотетическое условие."],
+   ["Ce înseamnă «cu toate că»?",["поскольку","несмотря на то что","поэтому"],1,"Cu toate că выражает уступку."],
+   ["Alege conectorul potrivit: ___, rezultatele s-au îmbunătățit.",["Prin urmare","Deși","Înainte"],0,"Prin urmare — следовательно."],
+   ["Как официально начать письмо?",["Salut, ce faci?","Stimată doamnă,","Hei!"],1,"Официальное обращение — Stimată doamnă."],
+   ["Что означает «a evidenția»?",["подчёркивать, выделять","откладывать","сомневаться"],0,"A evidenția — выделять, подчёркивать."],
+   ["Alege forma pasivă la trecut: Documentul ___ ieri.",["a fost publicat","va publica","publică"],0,"A fost + participiu — пассив в прошедшем."],
+   ["Как перевести «în opinia mea»?",["в итоге","по моему мнению","в отличие от"],1,"În opinia mea — по моему мнению."],
+   ["Alege conectorul de concesie: ___ era obosit, a continuat.",["Deși","Deoarece","Prin urmare"],0,"Deși — хотя."],
+   ["Что лучше включить в аргументативное эссе?",["только личное мнение без объяснения","тезис, довод, пример и вывод","список отдельных слов"],1,"B2 требует развитой и логичной аргументации."],
+   ["Alege corect: Procentul a crescut ___ 10%.",["de la","cu","la"],1,"Cu указывает величину изменения: вырос на 10%."],
+   ["Как точнее передать «согласно статье»?",["potrivit articolului","înainte de articol","fără articol"],0,"Potrivit articolului — согласно статье."]
+  ];
+  let step=0,score=0;
+  function showB2(){
+   if(step>=bank.length){
+    const percent=Math.round(score/bank.length*100);
+    state.best=Math.max(state.best||0,percent);save();
+    area.innerHTML='<p class="eyebrow">ИСПЫТАНИЕ СЛИЗЕРИНА · B2</p><h3>Результат: '+score+' из '+bank.length+' ('+percent+'%)</h3><p>'+(percent>=80?'Отлично! Ты уверенно справилась с этим тренировочным блоком.':'Это диагностическая попытка. Разбери пояснения и повтори соответствующие уроки.')+'</p><p class="muted">Это авторский тренировочный тест, а не официальный экзамен или сертификат CEFR.</p><button class="primary" id="b2Again">Пройти ещё раз</button>';
+    $("#b2Again").onclick=()=>runGame("examB2");return;
+   }
+   const q=bank[step];
+   area.innerHTML='<p class="eyebrow">ПРОБНЫЙ B2 · ВОПРОС '+(step+1)+' ИЗ '+bank.length+'</p><h3>'+q[0]+'</h3>'+q[1].map((x,i)=>'<button class="answer" data-b2="'+i+'">'+x+'</button>').join("")+'<p id="b2Feedback" class="muted"></p>';
+   area.querySelectorAll("[data-b2]").forEach(b=>b.onclick=()=>{
+    const chosen=+b.dataset.b2,correct=chosen===q[2];
+    area.querySelectorAll("[data-b2]").forEach(x=>{x.disabled=true;if(+x.dataset.b2===q[2])x.classList.add("correct");});
+    if(correct)score++;
+    $("#b2Feedback").textContent=(correct?"Верно! ":"Не совсем. ")+q[3];
+    const next=document.createElement("button");next.className="primary";next.textContent=step===bank.length-1?"Узнать результат":"Следующий вопрос";
+    next.onclick=()=>{step++;showB2();};area.appendChild(next);
+    recordSkill("grammar",correct);
+   });
+  }
+  showB2();return;
+ }
  if(type==="examA2"){
   const bank=[
    ["Вчера я учил(а) румынский.",["Ieri am învățat română.","Ieri o să învăț română.","Ieri învăț."],0,"Am învățat — прошедшее время."],
