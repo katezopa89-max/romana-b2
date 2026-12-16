@@ -18,7 +18,7 @@ function renderStats(){let n=state.completed.length;$("#doneCount").textContent=
 function switchTab(name){$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));$$(".panel").forEach(p=>p.classList.toggle("active",p.id===name))}
 $$(".tab").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $("#months").innerHTML=months.map((m,i)=>`<button class="month ${i===0?"current":""}" data-month="${i}"><b>${m[0]}</b><small>${m[1]}</small></button>`).join("");
-$(".month").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.month;if(i===0){switchTab("course");$("#lessonLibrary").scrollIntoView({behavior:"smooth",block:"start"});}else alert(months[i][0]+"\n\nПлан блока: "+months[i][1]+"\n\nПодробные занятия будут добавляться последовательно.");}));
+$$(".month").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.month;if(i===0){switchTab("course");$("#lessonLibrary").scrollIntoView({behavior:"smooth",block:"start"});}else alert(months[i][0]+"\n\nПлан блока: "+months[i][1]+"\n\nПодробные занятия будут добавляться последовательно.");}));
 
 const dialog=$("#lessonDialog");
 let activeLesson=null;
