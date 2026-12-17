@@ -48,7 +48,6 @@
  $("#forgotPassword").addEventListener("click",async()=>{if(!client){say("Сначала подключим Supabase.");return;}const email=$("#authEmail").value.trim();if(!email){say("Сначала введи свою почту.");return;}const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});say(error?"Не удалось отправить письмо: "+error.message:"Письмо для сброса пароля отправлено, проверь почту.");});
  signOut.addEventListener("click",async()=>{if(client){const {error}=await client.auth.signOut();if(error){say(error.message);return;}}user=null;paint();say("Ты вышла из аккаунта. Локальный прогресс на этом устройстве сохранён.");});
  window.addEventListener("romana:state-changed",scheduleSync);
- window.ROMANA_GET_ACCESS_TOKEN=async()=>{if(!client)return null;const {data,error}=await client.auth.getSession();if(error)throw error;return data.session?.access_token||null;};
  if(configured&&window.supabase?.createClient){
   client=window.supabase.createClient(config.url,config.anonKey);
   client.auth.getSession().then(async({data})=>{user=data.session?.user||null;paint();if(user)await sync();});
