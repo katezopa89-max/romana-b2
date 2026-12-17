@@ -414,27 +414,37 @@ function sayProfessorIntro(line="Так. Начнём с самого начал
  if(speechSynthesis.getVoices().length)speak();
  else{let used=false;const ready=()=>{if(used)return;used=true;speechSynthesis.removeEventListener("voiceschanged",ready);speak();};speechSynthesis.addEventListener("voiceschanged",ready);setTimeout(ready,900);}
 }
-function playSnapeVoiceTest(){
- if(!("speechSynthesis"in window)){alert("Озвучивание не поддерживается этим браузером.");return;}
- speechSynthesis.cancel();
- const phrase="Bună ziua. Astăzi vom studia cu atenție. Ascultați cu grijă și nu vă grăbiți.";
- const speak=()=>{
-  const voices=speechSynthesis.getVoices(),romanian=voices.filter(v=>/^ro(-|_)/i.test(v.lang));
-  const u=new SpeechSynthesisUtterance(phrase);u.lang="ro-RO";
-  if(romanian.length){u.voice=romanian.find(v=>/google|microsoft|natural|premium/i.test(v.name))||romanian[0];}
-  u.pitch=0.42;u.rate=0.76;u.volume=1;
-  const status=$("#snapeVoiceStatus");
-  if(status)status.textContent=romanian.length?"Голос устройства: "+u.voice.name+" ("+u.voice.lang+"). Подача Снейпа: низкая высота 0,42 · медленный темп 0,76.":"На устройстве не найден отдельный румынский голос. Браузер использует системный голос ro-RO; тембр может не измениться.";
-  speechSynthesis.speak(u);
- };
- if(speechSynthesis.getVoices().length)speak();
- else{let used=false;const ready=()=>{if(used)return;used=true;speechSynthesis.removeEventListener("voiceschanged",ready);speak();};speechSynthesis.addEventListener("voiceschanged",ready);setTimeout(ready,1200);}
+async function playElevenLine(text){
+ const config=window.ROMANA_SUPABASE_CONFIG||{};
+ const token=await window.ROMANA_GET_ACCESS_TOKEN?.();
+ if(!config.url||!config.anonKey||!token)throw new Error("Для нейроозвучки войди в аккаунт Академии.");
+ const response=await fetch(config.url+"/functions/v1/romana-tts",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":config.anonKey,"Authorization":"Bearer "+token},
+  body:JSON.stringify({text})
+ });
+ if(!response.ok){let detail="";try{detail=(await response.json()).error||"";}catch{}throw new Error(detail==="TTS_NOT_CONFIGURED"?"Сервис озвучки ещё не настроен в Supabase.":"Не удалось получить нейроозвучку ("+response.status+").");}
+ const blob=await response.blob(),url=URL.createObjectURL(blob),audio=new Audio(url);
+ try{await audio.play();await new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=()=>reject(new Error("Не удалось воспроизвести аудио."));});}
+ finally{URL.revokeObjectURL(url);}
+}
+async function playSnapeVoiceTest(){
+ const status=$("#snapeVoiceStatus");
+ if(status)status.textContent="Создаю естественную озвучку…";
+ try{
+  speechSynthesis.cancel();
+  await playElevenLine("Bună ziua. Astăzi vom studia cu atenție. Ascultați cu grijă și nu vă grăbiți.");
+  if(status)status.textContent="Нейроозвучка · румынский · сдержанная, холодная подача.";
+ }catch(error){
+  if(status)status.textContent=error.message+" Пока включаю системный голос.";
+  const u=new SpeechSynthesisUtterance("Bună ziua. Astăzi vom studia cu atenție. Ascultați cu grijă și nu vă grăbiți.");
+  u.lang="ro-RO";u.pitch=0.72;u.rate=0.84;speechSynthesis.speak(u);
+ }
 }
 function say(t){if("speechSynthesis"in window){let u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";speechSynthesis.speak(u)}else alert("Озвучивание не поддерживается этим браузером.");}
-function playCharacterDialogue(script,lessonIndex=0){
+async function playCharacterDialogue(script,lessonIndex=0){
  if(!("speechSynthesis"in window)){alert("Озвучивание не поддерживается этим браузером.");return;}
  speechSynthesis.cancel();
- // Оригинальные голосовые образы персонажей: это не копии голосов актёров.
  const characters=[
   {name:"Том Реддл",pitch:0.78,rate:0.86},
   {name:"Драко Малфой",pitch:1.04,rate:0.94},
@@ -454,27 +464,29 @@ function playCharacterDialogue(script,lessonIndex=0){
   {name:"Рон Уизли",pitch:0.84,rate:0.92},
   {name:"Луна Лавгуд",pitch:1.28,rate:0.84}
  ];
- // В первых аудированиях — Том и Драко; затем появляются Снейп и преподаватели Хогвартса.
  const pairs=[[6,1],[0,1],[6,1],[6,7],[8,9],[10,11],[12,6],[7,8],[6,10],[9,11],[2,3],[4,5],[13,14],[15,16],[6,8],[7,12],[10,9]];
- const ravenclawPairs=[[6,14],[6,1],[6,13],[12,14],[8,15],[10,14],[6,8],[7,13]]; const pair=lessonIndex>=24&&lessonIndex<=31?ravenclawPairs[lessonIndex-24]:pairs[lessonIndex%pairs.length];
+ const ravenclawPairs=[[6,14],[6,1],[6,13],[12,14],[8,15],[10,14],[6,8],[7,13]];
+ const pair=lessonIndex>=24&&lessonIndex<=31?ravenclawPairs[lessonIndex-24]:pairs[lessonIndex%pairs.length];
  const cast=pair.map(i=>characters[i]);
  const lines=script.split(/\\n|\n/).map(x=>x.replace(/^\\s*[—–-]\\s*/,"").trim()).filter(Boolean);
- const voices=speechSynthesis.getVoices();
- const roVoices=voices.filter(v=>/^ro(-|_)/i.test(v.lang));
- const content=document.createElement("p");
- content.className="muted character-cast";
- content.textContent="Сегодня в аудировании: "+cast[0].name+" и "+cast[1].name+" · оригинальные стилизованные голоса";
+ const voices=speechSynthesis.getVoices(),roVoices=voices.filter(v=>/^ro(-|_)/i.test(v.lang));
+ const content=document.createElement("p");content.className="muted character-cast";
+ content.textContent="Сегодня в аудировании: "+cast[0].name+" и "+cast[1].name+" · профессор использует естественную нейроозвучку, если сервис подключён";
  const playButton=$("#playListening");
  if(playButton&&playButton.parentElement&&!playButton.parentElement.querySelector(".character-cast"))playButton.insertAdjacentElement("afterend",content);
- lines.forEach((line,i)=>{
-  const u=new SpeechSynthesisUtterance(line);
-  u.lang="ro-RO";
-  if(roVoices.length)u.voice=roVoices[i%roVoices.length];
-  const character=cast[i%2];
-  u.pitch=character.name==="Северус Снейп"?0.42:character.pitch;
-  u.rate=character.name==="Северус Снейп"?0.76:character.rate;
-  u.volume=1;speechSynthesis.speak(u);
- });
+ const status=$("#snapeVoiceStatus");
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],character=cast[i%2];
+  if(character.name==="Северус Снейп"){
+   try{if(status)status.textContent="Профессор произносит реплику…";await playElevenLine(line);if(status)status.textContent="Профессор: нейроозвучка включена.";}
+   catch(error){
+    if(status)status.textContent=error.message+" Используется системная озвучка.";
+    await new Promise(resolve=>{const u=new SpeechSynthesisUtterance(line);u.lang="ro-RO";if(roVoices.length)u.voice=roVoices[0];u.pitch=0.72;u.rate=0.82;u.onend=resolve;u.onerror=resolve;speechSynthesis.speak(u);});
+   }
+  }else{
+   await new Promise(resolve=>{const u=new SpeechSynthesisUtterance(line);u.lang="ro-RO";if(roVoices.length)u.voice=roVoices[0];u.pitch=character.pitch;u.rate=character.rate;u.onend=resolve;u.onerror=resolve;speechSynthesis.speak(u);});
+  }
+ }
 }
 $$(".practice-item").forEach(b=>b.onclick=()=>runGame(b.dataset.game));
 function runGame(type){
