@@ -202,6 +202,7 @@ const lessons=[
 
 ];
 if(Array.isArray(window.ADVANCED_LESSONS))lessons.push(...window.ADVANCED_LESSONS);
+if(window.LESSON_DETAILS)lessons.forEach(l=>{if(window.LESSON_DETAILS[l.id])Object.assign(l,window.LESSON_DETAILS[l.id]);});
 function applyLessonFilters(){
  const host=$("#lessonLibrary");if(!host)return;
  const q=($("#lessonSearch")?.value||"").trim().toLowerCase();
@@ -249,6 +250,7 @@ function recordSkill(category,correct){
 }
 function renderLesson(l){
  const lessonIndex=lessons.indexOf(l);
+ const detail=l;
  const professorByLesson={
   24:{name:"Северус Снейп",role:"Зельеварение · прошедшее время",emoji:"🧪",line:"Внимание. Сегодня разбираем прошедшее время."},
   25:{name:"Северус Снейп",role:"Зельеварение · неправильные формы",emoji:"🧪",line:"Исключения нужно запомнить: am fost, am avut, am făcut."},
@@ -262,11 +264,12 @@ function renderLesson(l){
  const teacher=professorByLesson[lessonIndex]||(l.house==="Слизерин"?{name:"Северус Снейп",role:"Куратор факультета · продвинутый румынский",emoji:"🧪",line:"Точность формулировок — не украшение, а обязанность."}:l.house==="Гриффиндор"?{name:"Ремус Люпин",role:"Практика речи и аргументации",emoji:"🌙",line:"Смелее формулируйте мысль. Ошибки — часть обучения."}:l.house==="Когтевран"?{name:"Минерва Макгонагалл",role:"Грамматика и анализ текста",emoji:"📚",line:"Сначала поймите правило, затем примените его."}:null);
  const curatorCard='<div class="snape-curator"><span class="snape-seal">🧪</span><div><b>Куратор курса: Северус Снейп</b><p>«Я буду проверять ваши ответы. Не заставляйте меня повторять очевидное».</p></div></div>';
  const teacherCard=teacher?'<div class="professor-card"><div class="professor-icon">'+teacher.emoji+'</div><div><p class="eyebrow">ВАШ ПРЕПОДАВАТЕЛЬ</p><h3>'+teacher.name+'</h3><p class="professor-role">'+teacher.role+'</p><p class="professor-line">«'+teacher.line+'»</p></div></div>':"";
- const vocab=l.vocab.map(v=>'<div class="word"><b>'+v[0]+'</b> — '+v[1]+' <span class="muted">('+v[2]+')</span> <button class="audio-btn" data-say="'+v[0]+'">🔊</button></div>').join("");
+ const allVocab=[...(l.vocab||[]),...(l.extraVocab||[])];
+ const vocab=allVocab.map(v=>'<div class="word"><b>'+v[0]+'</b> — '+v[1]+' <span class="muted">('+v[2]+')</span> <button class="audio-btn" data-say="'+v[0]+'">🔊</button></div>').join("");
  const examples=l.examples.map(e=>'<p><b>'+e[0]+'</b> — '+e[1]+' <button class="audio-btn" data-say="'+e[0]+'">🔊</button></p>').join("");
  const questions=l.questions.map((q,i)=>'<div class="lesson-step quiz-question"><h4>'+ (i+1)+'. '+q[0]+'</h4>'+q[1].map((a,k)=>'<button class="answer" data-q="'+i+'" data-a="'+k+'">'+a+'</button>').join("")+'<p class="muted quiz-feedback" id="quiz-'+i+'"></p></div>').join("");
- const vocabPractice=l.vocab.slice(0,Math.min(8,l.vocab.length)).map((v,i)=>{
-  const distractors=l.vocab.filter((x,k)=>k!==i).map(x=>x[1]).slice(0,2);
+ const vocabPractice=allVocab.slice(0,Math.min(8,allVocab.length)).map((v,i)=>{
+  const distractors=allVocab.filter((x,k)=>k!==i).map(x=>x[1]).slice(0,2);
   const choices=[v[1],...distractors].sort(()=>Math.random()-.5);
   const answer=choices.indexOf(v[1]);
   return '<div class="lesson-step"><p><b>'+ (i+1)+'. '+v[0]+'</b> — выбери перевод</p>'+choices.map((choice,k)=>'<button class="answer" data-vocab-q="'+i+'" data-vocab-a="'+k+'" data-vocab-correct="'+answer+'">'+choice+'</button>').join("")+'<p class="muted" id="vocab-feedback-'+i+'"></p></div>';
@@ -288,6 +291,41 @@ function renderLesson(l){
  '<div class="lesson-step"><h3>9. Говорение</h3><p>Прочитай диалог вслух по ролям. Затем закрой транскрипцию и перескажи его своими словами в 4–6 предложениях.</p><button class="secondary" id="playExamples">🔊 Прослушать примеры</button><p class="muted">Задача: говорить целыми фразами, не останавливаясь после каждого слова. Если забыла слово — попробуй объяснить его другими словами.</p></div>'+
  '<div class="lesson-step"><h3>10. Итог урока</h3><p>Перед завершением проверь, что можешь:</p><ul><li>объяснить основное грамматическое правило;</li><li>вспомнить большую часть новых слов;</li><li>понять общий смысл диалога;</li><li>составить собственные фразы по теме.</li></ul></div>'+
  '<div class="dialog-actions"><button class="primary" id="completeLesson">Отметить урок как пройденный</button></div>';
+
+ if(detail.alphabet){
+  const alphabetRows=detail.alphabet.map(x=>'<tr><td><b>'+x[0]+'</b></td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join("");
+  const soundRows=detail.specialSounds.map(x=>'<div class="lesson-step"><h4>'+x[0]+'</h4><p>'+x[1]+'</p><p><b>Пример:</b> '+x[2]+'</p></div>').join("");
+  const ruleRows=detail.readingRules.map(x=>'<tr><td><b>'+x[0]+'</b></td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join("");
+  const verbRows=detail.grammarTable.map(x=>'<tr><td>'+x[0]+'</td><td><b>'+x[1]+'</b></td><td>'+x[2]+'</td></tr>').join("");
+  const explanations=detail.explanations.map(x=>'<div class="lesson-step"><h4>'+x[0]+'</h4><p>'+x[1]+'</p></div>').join("");
+  const practice=detail.practice.map((p,i)=>'<div class="lesson-step"><h4>'+p.title+'</h4>'+p.items.map((item,k)=>'<p>'+(k+1)+'. '+item+'</p>').join("")+'<details><summary>Открыть ответы</summary><ol>'+p.answers.map(a=>'<li>'+a+'</li>').join("")+'</ol></details></div>').join("");
+  const test=detail.finalTest.map((q,i)=>'<div class="lesson-step quiz-question"><h4>'+(i+1)+'. '+q[0]+'</h4>'+q[1].map((a,k)=>'<button class="answer" data-final-q="'+i+'" data-final-a="'+k+'">'+a+'</button>').join("")+'<p class="muted" id="final-feedback-'+i+'"></p></div>').join("");
+  const readingTasks=detail.reading.tasks.map((t,i)=>'<li>'+t+'</li>').join("");
+  const homework=detail.homework.map(t=>'<li>'+t+'</li>').join("");
+  const review=detail.reviewWords.join(' · ');
+  const listenSteps=detail.listeningSteps.map(t=>'<li>'+t+'</li>').join("");
+  $("#lessonContent").innerHTML +=
+   '<div class="lesson-step"><h3>Дополнительная теория. Румынский алфавит — 31 буква</h3><p>В таблице показаны название каждой буквы и ориентир для произношения. Русская подсказка приблизительная: она помогает начать, но не заменяет прослушивание носителя.</p><div class="table-wrap"><table><thead><tr><th>Буква</th><th>Название</th><th>Как произносить</th></tr></thead><tbody>'+alphabetRows+'</tbody></table></div></div>'+
+   '<div class="lesson-step"><h3>Пять особых букв и звуков</h3>'+soundRows+'</div>'+
+   '<div class="lesson-step"><h3>Правила чтения C и G</h3><div class="table-wrap"><table><thead><tr><th>Сочетание</th><th>Звук</th><th>Пример</th></tr></thead><tbody>'+ruleRows+'</tbody></table></div><p>Запомни: перед e и i буквы c и g меняют чтение. Чтобы сохранить твёрдый звук перед e/i, используются сочетания ch/gh.</p></div>'+
+   '<div class="lesson-step"><h3>Глагол a fi — быть: полная таблица</h3><div class="table-wrap"><table><thead><tr><th>Местоимение</th><th>Форма</th><th>Перевод</th></tr></thead><tbody>'+verbRows+'</tbody></table></div>'+explanations+'</div>'+
+   '<div class="lesson-step"><h3>Чтение с пониманием</h3><p><b>'+detail.reading.text+'</b> <button class="audio-btn" data-say="'+detail.reading.text.replace(/"/g,"&quot;")+'">🔊</button></p><details><summary>Показать перевод и задания</summary><p>'+detail.reading.translation+'</p><ol>'+readingTasks+'</ol></details></div>'+
+   '<div class="lesson-step"><h3>Аудирование: как работать с диалогом</h3><ol>'+listenSteps+'</ol><p>Произношение русскими буквами — только ориентир. Старайся постепенно опираться на румынское звучание.</p></div>'+
+   '<div class="lesson-step"><h3>Большая практика урока</h3><p class="muted">Сначала выполни задания самостоятельно, затем открой ответы для проверки.</p>'+practice+'</div>'+
+   '<div class="lesson-step"><h3>Итоговый мини-тест — 8 вопросов</h3><p>Выбери один ответ на каждый вопрос. После выбора появится объяснение.</p>'+test+'<p id="final-score" class="muted"></p></div>'+
+   '<div class="lesson-step"><h3>Домашнее задание</h3><ol>'+homework+'</ol></div>'+
+   '<div class="lesson-step"><h3>Накопительный словарь · день 1</h3><p>Новые слова для повторения: '+review+'</p></div>';
+  $("#lessonContent").querySelectorAll("[data-final-q]").forEach(b=>b.onclick=()=>{
+   const qi=+b.dataset.finalQ,ai=+b.dataset.finalA,q=detail.finalTest[qi],ok=ai===q[2];
+   const group=$("#lessonContent").querySelectorAll('[data-final-q="'+qi+'"]');
+   group.forEach(x=>{x.classList.remove("correct","wrong");if(+x.dataset.finalA===q[2])x.classList.add("correct");});
+   $("#final-feedback-"+qi).textContent=(ok?"Верно! ":"Не совсем. ")+q[3];
+   const done=new Set(Array.from($("#lessonContent").querySelectorAll('[data-final-q]')).filter(x=>x.classList.contains("correct")).map(x=>x.dataset.finalQ));
+   const score=detail.finalTest.filter((_,k)=>done.has(String(k))).length;
+   $("#final-score").textContent="Правильных ответов: "+score+" из 8.";
+   recordSkill("grammar",ok);if(ok)markStudyDay();
+  });
+ }
  const writing=$("#lessonWriting");
  writing.value=state.drafts[l.id]||"";
  writing.addEventListener("input",()=>{state.drafts[l.id]=writing.value;localStorage.setItem("romanaB2",JSON.stringify(state));window.dispatchEvent(new CustomEvent("romana:state-changed",{detail:state}));});
