@@ -203,6 +203,25 @@ const lessons=[
 ];
 if(Array.isArray(window.ADVANCED_LESSONS))lessons.push(...window.ADVANCED_LESSONS);
 if(window.LESSON_DETAILS)lessons.forEach(l=>{if(window.LESSON_DETAILS[l.id])Object.assign(l,window.LESSON_DETAILS[l.id]);});
+lessons.forEach((l,i)=>{
+ l.questions=Array.isArray(l.questions)?l.questions:[];
+ const words=l.vocab||[];
+ for(let k=0;l.questions.length<8&&k<words.length;k++){
+  const w=words[k],others=words.filter((_,j)=>j!==k).slice(0,2);
+  if(others.length<2)continue;
+  const options=[w[1],others[0][1],others[1][1]];
+  const correct=0;
+  l.questions.push(['Как переводится «'+w[0]+'»?',options,correct,w[0]+' означает «'+w[1]+'».']);
+ }
+ l.homework=l.homework||[
+  'Повтори новые слова: закрой перевод и попробуй вспомнить значение каждого выражения.',
+  'Перечитай грамматическое объяснение и составь три собственных примера.',
+  'Прослушай диалог сначала без текста, затем с транскрипцией; повтори каждую реплику.',
+  'Напиши 5–7 предложений по теме урока, используя не менее пяти новых слов.',
+  'Перескажи диалог вслух своими словами и запиши себя на диктофон.'
+ ];
+ l.reviewWords=l.reviewWords||words.slice(0,Math.min(8,words.length)).map(x=>x[0]);
+});
 function applyLessonFilters(){
  const host=$("#lessonLibrary");if(!host)return;
  const q=($("#lessonSearch")?.value||"").trim().toLowerCase();
@@ -325,6 +344,17 @@ function renderLesson(l){
    $("#final-score").textContent="Правильных ответов: "+score+" из 8.";
    recordSkill("grammar",ok);if(ok)markStudyDay();
   });
+ }
+
+ if(!detail.alphabet){
+  const readText=(detail.examples||[]).map(x=>x[0]).join(' ');
+  const readTranslation=(detail.examples||[]).map(x=>x[1]).join(' ');
+  const homework=(detail.homework||[]).map(x=>'<li>'+x+'</li>').join("");
+  const review=(detail.reviewWords||[]).join(' · ');
+  $("#lessonContent").innerHTML +=
+   '<div class="lesson-step"><h3>Чтение и понимание текста</h3><p><b>'+readText+'</b></p><button class="audio-btn" data-say="'+readText.replace(/"/g,"&quot;")+'">🔊 Прослушать текст</button><details><summary>Открыть перевод и задания</summary><p>'+readTranslation+'</p><ol><li>Найди в тексте три новых слова.</li><li>Определи, какая грамматическая конструкция повторяется.</li><li>Перескажи содержание своими словами.</li></ol></details></div>'+
+   '<div class="lesson-step"><h3>Домашнее задание</h3><ol>'+homework+'</ol></div>'+
+   '<div class="lesson-step"><h3>Накопительный словарь</h3><p>Ключевые слова этого занятия: '+review+'. На следующем уроке вернись к ним перед изучением новой темы.</p></div>';
  }
  const writing=$("#lessonWriting");
  writing.value=state.drafts[l.id]||"";
