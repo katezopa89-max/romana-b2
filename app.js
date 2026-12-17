@@ -345,7 +345,7 @@ function renderLesson(l){
    '<div class="lesson-step"><h3>Часть 7. Теперь словарь и первые фразы</h3><p>Теперь, когда ты знаешь, как читать буквы и сочетания, можно учить первые слова. Слушай, повторяй и обращай внимание на ударение.</p>'+vocab+'</div>'+
    '<div class="lesson-step"><h3>Часть 8. Самая первая грамматика: a fi — быть</h3><p>'+l.grammar+'</p><div class="table-wrap"><table><thead><tr><th>Лицо</th><th>Форма</th><th>Перевод</th></tr></thead><tbody>'+verbRows+'</tbody></table></div>'+explanations+'</div>'+
    '<div class="lesson-step"><h3>Часть 9. Примеры в контексте</h3>'+examples+'</div>'+
-   '<div class="lesson-step"><h3>Часть 10. Аудирование с профессором</h3><p>Сначала прослушай румынский диалог без текста. Румынские реплики озвучиваются доступным голосом ro-RO, если он установлен в устройстве. Отдельная русская реплика преподавателя использует системный голос ru-RU с низкой подачей — это оригинальная стилизация, не голос актёра из фильма.</p><button class="primary" id="playListening">▶ Слушать диалог</button> <button class="secondary" id="playExamples">🔊 Повторить фразы</button> <button class="secondary" id="playProfessorIntro">🧪 Реплика профессора</button><details><summary>Открыть транскрипцию, произношение и перевод</summary><p><b>Румынский текст:</b></p><p>'+l.listen.replace(/\n/g,"<br>")+'</p><p><b>Подсказка произношения:</b> '+l.pron+'</p><p><b>Перевод:</b></p><p>'+l.translation.replace(/\n/g,"<br>")+'</p><ol>'+listenSteps+'</ol></details></div>'+
+   '<div class="lesson-step"><h3>Часть 10. Аудирование с профессором</h3><p>Сначала прослушай румынский диалог без текста. Румынские реплики озвучиваются доступным голосом ro-RO, если он установлен в устройстве. Отдельная русская реплика преподавателя использует системный голос ru-RU с низкой подачей — это оригинальная стилизация, не голос актёра из фильма.</p><button class="primary" id="playListening">▶ Слушать диалог</button> <button class="secondary" id="playExamples">🔊 Повторить фразы</button> <button class="secondary" id="playProfessorIntro">🧪 Реплика профессора</button> <button class="secondary" id="playSnapeVoiceTest">🎙 Проверить голос Снейпа</button><p id="snapeVoiceStatus" class="muted small" aria-live="polite">Тест: низкий тембр, медленный темп, румынская речь.</p><details><summary>Открыть транскрипцию, произношение и перевод</summary><p><b>Румынский текст:</b></p><p>'+l.listen.replace(/\n/g,"<br>")+'</p><p><b>Подсказка произношения:</b> '+l.pron+'</p><p><b>Перевод:</b></p><p>'+l.translation.replace(/\n/g,"<br>")+'</p><ol>'+listenSteps+'</ol></details></div>'+
    '<div class="lesson-step"><h3>Часть 11. Чтение с пониманием</h3><p><b>'+detail.reading.text+'</b> <button class="audio-btn" data-say="'+detail.reading.text.replace(/"/g,"&quot;")+'">🔊</button></p><details><summary>Показать перевод и задания</summary><p>'+detail.reading.translation+'</p><ol>'+readingTasks+'</ol></details></div>'+
    '<div class="lesson-step"><h3>Часть 12. Практика</h3><p>Выполни задания без подсказок, а затем открой ответы.</p>'+practice+'</div>'+
    '<div class="lesson-step"><h3>Часть 13. Итоговый тест — 8 вопросов</h3>'+test+'<p id="final-score" class="muted"></p></div>'+
@@ -378,6 +378,7 @@ function renderLesson(l){
  writing.addEventListener("input",()=>{state.drafts[l.id]=writing.value;localStorage.setItem("romanaB2",JSON.stringify(state));window.dispatchEvent(new CustomEvent("romana:state-changed",{detail:state}));});
  $("#playListening").onclick=()=>playCharacterDialogue(l.listen,Math.max(0,lessonIndex));
  const professorButton=$("#playProfessorIntro");if(professorButton)professorButton.onclick=()=>sayProfessorIntro();
+ const snapeTestButton=$("#playSnapeVoiceTest");if(snapeTestButton)snapeTestButton.onclick=playSnapeVoiceTest;
  $("#playExamples").onclick=()=>playCharacterDialogue(l.examples.map(x=>x[0]).join("\n"),Math.max(0,lessonIndex));
  $("#lessonContent").querySelectorAll("[data-professor-audio]").forEach(b=>b.onclick=()=>sayProfessorIntro(teacher?.line||"Так. Начнём. Внимательность — основа успеха."));
  $("#markOutput").onclick=()=>{if(writing.value.trim().length<30){$("#outputFeedback").textContent="Добавь несколько полных предложений, затем отметь практику.";return;}recordSkill("output",true);$("#outputFeedback").textContent="Практика отмечена. Отличная работа!";markStudyDay();};
@@ -413,6 +414,22 @@ function sayProfessorIntro(line="Так. Начнём с самого начал
  if(speechSynthesis.getVoices().length)speak();
  else{let used=false;const ready=()=>{if(used)return;used=true;speechSynthesis.removeEventListener("voiceschanged",ready);speak();};speechSynthesis.addEventListener("voiceschanged",ready);setTimeout(ready,900);}
 }
+function playSnapeVoiceTest(){
+ if(!("speechSynthesis"in window)){alert("Озвучивание не поддерживается этим браузером.");return;}
+ speechSynthesis.cancel();
+ const phrase="Bună ziua. Astăzi vom studia cu atenție. Ascultați cu grijă și nu vă grăbiți.";
+ const speak=()=>{
+  const voices=speechSynthesis.getVoices(),romanian=voices.filter(v=>/^ro(-|_)/i.test(v.lang));
+  const u=new SpeechSynthesisUtterance(phrase);u.lang="ro-RO";
+  if(romanian.length){u.voice=romanian.find(v=>/google|microsoft|natural|premium/i.test(v.name))||romanian[0];}
+  u.pitch=0.42;u.rate=0.76;u.volume=1;
+  const status=$("#snapeVoiceStatus");
+  if(status)status.textContent=romanian.length?"Голос устройства: "+u.voice.name+" ("+u.voice.lang+"). Подача Снейпа: низкая высота 0,42 · медленный темп 0,76.":"На устройстве не найден отдельный румынский голос. Браузер использует системный голос ro-RO; тембр может не измениться.";
+  speechSynthesis.speak(u);
+ };
+ if(speechSynthesis.getVoices().length)speak();
+ else{let used=false;const ready=()=>{if(used)return;used=true;speechSynthesis.removeEventListener("voiceschanged",ready);speak();};speechSynthesis.addEventListener("voiceschanged",ready);setTimeout(ready,1200);}
+}
 function say(t){if("speechSynthesis"in window){let u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";speechSynthesis.speak(u)}else alert("Озвучивание не поддерживается этим браузером.");}
 function playCharacterDialogue(script,lessonIndex=0){
  if(!("speechSynthesis"in window)){alert("Озвучивание не поддерживается этим браузером.");return;}
@@ -438,7 +455,7 @@ function playCharacterDialogue(script,lessonIndex=0){
   {name:"Луна Лавгуд",pitch:1.28,rate:0.84}
  ];
  // В первых аудированиях — Том и Драко; затем появляются Снейп и преподаватели Хогвартса.
- const pairs=[[0,1],[0,1],[6,1],[6,7],[8,9],[10,11],[12,6],[7,8],[6,10],[9,11],[2,3],[4,5],[13,14],[15,16],[6,8],[7,12],[10,9]];
+ const pairs=[[6,1],[0,1],[6,1],[6,7],[8,9],[10,11],[12,6],[7,8],[6,10],[9,11],[2,3],[4,5],[13,14],[15,16],[6,8],[7,12],[10,9]];
  const ravenclawPairs=[[6,14],[6,1],[6,13],[12,14],[8,15],[10,14],[6,8],[7,13]]; const pair=lessonIndex>=24&&lessonIndex<=31?ravenclawPairs[lessonIndex-24]:pairs[lessonIndex%pairs.length];
  const cast=pair.map(i=>characters[i]);
  const lines=script.split(/\\n|\n/).map(x=>x.replace(/^\\s*[—–-]\\s*/,"").trim()).filter(Boolean);
@@ -454,8 +471,8 @@ function playCharacterDialogue(script,lessonIndex=0){
   u.lang="ro-RO";
   if(roVoices.length)u.voice=roVoices[i%roVoices.length];
   const character=cast[i%2];
-  u.pitch=character.name==="Северус Снейп"?0.66:character.pitch;
-  u.rate=character.name==="Северус Снейп"?0.8:character.rate;
+  u.pitch=character.name==="Северус Снейп"?0.42:character.pitch;
+  u.rate=character.name==="Северус Снейп"?0.76:character.rate;
   u.volume=1;speechSynthesis.speak(u);
  });
 }
