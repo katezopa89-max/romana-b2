@@ -353,6 +353,12 @@ function renderLesson(l){
    '<div class="lesson-step"><h3>Домашнее задание</h3><ol>'+homework+'</ol></div>'+
    '<div class="lesson-step"><h3>Накопительный словарь · день 1</h3><p>'+review+'</p></div>'+
    '<div class="lesson-step"><button class="primary" id="completeLesson">Завершить урок</button></div>';
+  $("#lessonContent").innerHTML +=
+   '<div class="lesson-step"><h3>Дополнительное аудирование · настоящие голоса</h3><p>Это короткие записи носителей румынского языка из Wikimedia Commons. Это разные люди, а не один голос преподавателя. Сначала прослушай запись, затем произнеси фразу сама.</p>'+
+   '<div class="native-audio-sample"><b>Bună ziua! — Добрый день</b><audio controls preload="none" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/LL-Q7913%20(ron)-Andreea%20Teodoraa-bun%C4%83%20ziua.wav"></audio><small>Запись: Andreea Teodoraa · <a href="https://commons.wikimedia.org/wiki/File:LL-Q7913_(ron)-Andreea_Teodoraa-bună_ziua.wav" target="_blank" rel="noopener">источник</a> · CC BY-SA 4.0</small></div>'+
+   '<div class="native-audio-sample"><b>Mulțumesc! — Спасибо</b><audio controls preload="none" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/LL-Q7913%20(ron)-Papaeta-mul%C8%9Bumesc.wav"></audio><small>Запись: Papaeta · <a href="https://commons.wikimedia.org/wiki/File:LL-Q7913_(ron)-Papaeta-mulțumesc.wav" target="_blank" rel="noopener">источник</a> · CC0 1.0</small></div>'+
+   '<div class="native-audio-sample"><b>Apă — Вода</b><audio controls preload="none" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/LL-Q7913%20(ron)-KlaudiuMihaila-Apa.wav"></audio><small>Запись: KlaudiuMihaila · <a href="https://commons.wikimedia.org/wiki/File:LL-Q7913_(ron)-KlaudiuMihaila-Apa.wav" target="_blank" rel="noopener">источник</a> · CC BY-SA 4.0</small></div>'+
+   '<p class="small muted">Аудиофайлы воспроизводятся с Wikimedia Commons. Записи используются на условиях указанных лицензий; авторство и ссылки сохранены.</p></div>';
   $("#lessonContent").querySelectorAll("[data-final-q]").forEach(b=>b.onclick=()=>{
    const qi=+b.dataset.finalQ,ai=+b.dataset.finalA,q=detail.finalTest[qi],ok=ai===q[2];
    const group=$("#lessonContent").querySelectorAll('[data-final-q="'+qi+'"]');
