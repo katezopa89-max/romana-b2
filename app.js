@@ -314,38 +314,47 @@ function renderLesson(l){
  if(detail.alphabet){
   const alphabetRows=detail.alphabet.map(x=>'<tr><td><b>'+x[0]+'</b></td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join("");
   const soundRows=detail.specialSounds.map(x=>'<div class="lesson-step"><h4>'+x[0]+'</h4><p>'+x[1]+'</p><p><b>Пример:</b> '+x[2]+'</p></div>').join("");
+  const basicRows=detail.readingBasics.map(x=>'<div class="lesson-step"><h4>'+x[0]+'</h4><p>'+x[1]+'</p></div>').join("");
   const ruleRows=detail.readingRules.map(x=>'<tr><td><b>'+x[0]+'</b></td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join("");
+  const syllables=detail.syllablePractice.map(x=>'<div class="lesson-step"><h4>'+x[0]+'</h4><p>'+x[1]+'</p><button class="audio-btn" data-say="'+x[0]+'">🔊 Прослушать</button></div>').join("");
+  const decoding=detail.decodingWords.map(x=>'<tr><td><b>'+x[0]+'</b></td><td>'+x[1]+'</td><td>'+x[2]+'</td><td><button class="audio-btn" data-say="'+x[0].replace(/-/g,"")+'">🔊</button></td></tr>').join("");
   const verbRows=detail.grammarTable.map(x=>'<tr><td>'+x[0]+'</td><td><b>'+x[1]+'</b></td><td>'+x[2]+'</td></tr>').join("");
   const explanations=detail.explanations.map(x=>'<div class="lesson-step"><h4>'+x[0]+'</h4><p>'+x[1]+'</p></div>').join("");
-  const practice=detail.practice.map((p,i)=>'<div class="lesson-step"><h4>'+p.title+'</h4>'+p.items.map((item,k)=>'<p>'+(k+1)+'. '+item+'</p>').join("")+'<details><summary>Открыть ответы</summary><ol>'+p.answers.map(a=>'<li>'+a+'</li>').join("")+'</ol></details></div>').join("");
-  const test=detail.finalTest.map((q,i)=>'<div class="lesson-step quiz-question"><h4>'+(i+1)+'. '+q[0]+'</h4>'+q[1].map((a,k)=>'<button class="answer" data-final-q="'+i+'" data-final-a="'+k+'">'+a+'</button>').join("")+'<p class="muted" id="final-feedback-'+i+'"></p></div>').join("");
-  const readingTasks=detail.reading.tasks.map((t,i)=>'<li>'+t+'</li>').join("");
+  const practice=detail.practice.map((p,i)=>'<div class="lesson-step"><h4>'+p.title+'</h4>'+p.items.map((item,k)=>'<p>'+(k+1)+'. '+item+'</p>').join("")+'<details><summary>Открыть ответы</summary><ol>'+p.answers.map(v=>'<li>'+v+'</li>').join("")+'</ol></details></div>').join("");
+  const test=detail.finalTest.map((q,i)=>'<div class="lesson-step quiz-question"><h4>'+(i+1)+'. '+q[0]+'</h4>'+q[1].map((v,k)=>'<button class="answer" data-final-q="'+i+'" data-final-a="'+k+'">'+v+'</button>').join("")+'<p class="muted" id="final-feedback-'+i+'"></p></div>').join("");
+  const readingTasks=detail.reading.tasks.map(t=>'<li>'+t+'</li>').join("");
   const homework=detail.homework.map(t=>'<li>'+t+'</li>').join("");
   const review=detail.reviewWords.join(' · ');
   const listenSteps=detail.listeningSteps.map(t=>'<li>'+t+'</li>').join("");
-  $("#lessonContent").innerHTML +=
-   '<div class="lesson-step"><h3>Дополнительная теория. Румынский алфавит — 31 буква</h3><p>В таблице показаны название каждой буквы и ориентир для произношения. Русская подсказка приблизительная: она помогает начать, но не заменяет прослушивание носителя.</p><div class="table-wrap"><table><thead><tr><th>Буква</th><th>Название</th><th>Как произносить</th></tr></thead><tbody>'+alphabetRows+'</tbody></table></div></div>'+
-   '<div class="lesson-step"><h3>Пять особых букв и звуков</h3>'+soundRows+'</div>'+
-   '<div class="lesson-step"><h3>Правила чтения C и G</h3><div class="table-wrap"><table><thead><tr><th>Сочетание</th><th>Звук</th><th>Пример</th></tr></thead><tbody>'+ruleRows+'</tbody></table></div><p>Запомни: перед e и i буквы c и g меняют чтение. Чтобы сохранить твёрдый звук перед e/i, используются сочетания ch/gh.</p></div>'+
-   '<div class="lesson-step"><h3>Глагол a fi — быть: полная таблица</h3><div class="table-wrap"><table><thead><tr><th>Местоимение</th><th>Форма</th><th>Перевод</th></tr></thead><tbody>'+verbRows+'</tbody></table></div>'+explanations+'</div>'+
-   '<div class="lesson-step"><h3>Чтение с пониманием</h3><p><b>'+detail.reading.text+'</b> <button class="audio-btn" data-say="'+detail.reading.text.replace(/"/g,"&quot;")+'">🔊</button></p><details><summary>Показать перевод и задания</summary><p>'+detail.reading.translation+'</p><ol>'+readingTasks+'</ol></details></div>'+
-   '<div class="lesson-step"><h3>Аудирование: как работать с диалогом</h3><ol>'+listenSteps+'</ol><p>Произношение русскими буквами — только ориентир. Старайся постепенно опираться на румынское звучание.</p></div>'+
-   '<div class="lesson-step"><h3>Большая практика урока</h3><p class="muted">Сначала выполни задания самостоятельно, затем открой ответы для проверки.</p>'+practice+'</div>'+
-   '<div class="lesson-step"><h3>Итоговый мини-тест — 8 вопросов</h3><p>Выбери один ответ на каждый вопрос. После выбора появится объяснение.</p>'+test+'<p id="final-score" class="muted"></p></div>'+
+  $("#lessonContent").innerHTML =
+   '<div class="lesson-step"><p class="eyebrow">УРОВЕНЬ A0 · 120 МИНУТ</p><h3>Маршрут занятия</h3><p>Сегодня мы не начинаем с заучивания слов. Сначала разберёмся, как читать румынские буквы и соединять их в слоги. Лишь после этого перейдём к словам, приветствиям и первым предложениям.</p><ol>'+detail.learningOrder.map(x=>'<li>'+x+'</li>').join("")+'</ol></div>'+
+   '<div class="lesson-step"><h3>Часть 1. Как устроено чтение по-румынски</h3>'+basicRows+'</div>'+
+   '<div class="lesson-step"><h3>Часть 2. Алфавит — 31 буква</h3><p>Сначала прочитай названия букв. Не нужно заучивать их все за один раз: важно научиться узнавать букву в слове. Подсказки русскими буквами приблизительны.</p><div class="table-wrap"><table><thead><tr><th>Буква</th><th>Название</th><th>Звуковой ориентир</th></tr></thead><tbody>'+alphabetRows+'</tbody></table></div></div>'+
+   '<div class="lesson-step"><h3>Часть 3. Гласные и пять букв с диакритикой</h3><p>Гласные: A, Ă, Â, E, I, Î, O, U. Особые буквы не декоративные: значок меняет звук и смысл слова.</p>'+soundRows+'</div>'+
+   '<div class="lesson-step"><h3>Часть 4. Подробные правила чтения</h3><p>Это главная часть первого занятия. Сверяйся с таблицей и произноси каждый пример вслух.</p><div class="table-wrap"><table><thead><tr><th>Буква / сочетание</th><th>Как читается</th><th>Примеры</th></tr></thead><tbody>'+ruleRows+'</tbody></table></div><p><b>Самое важное:</b> C перед E/I читается как «ч», G перед E/I — как «дж». Чтобы получить твёрдые «к» и «г» перед E/I, добавляют H: CHE/CHI и GHE/GHI.</p></div>'+
+   '<div class="lesson-step"><h3>Часть 5. Учимся складывать буквы в слоги</h3><p>Не пытайся читать длинное слово целиком. Сначала проговори части, затем соедини их без паузы.</p>'+syllables+'</div>'+
+   '<div class="lesson-step"><h3>Часть 6. Первые слова — пока только для тренировки чтения</h3><p>Сначала попробуй прочитать румынскую запись, не глядя на подсказку. Затем открой произношение и значение. Ударный слог в подсказке выделен заглавными буквами.</p><div class="table-wrap"><table><thead><tr><th>По слогам</th><th>Подсказка</th><th>Значение</th><th>Аудио</th></tr></thead><tbody>'+decoding+'</tbody></table></div></div>'+
+   '<div class="lesson-step"><h3>Часть 7. Теперь словарь и первые фразы</h3><p>Теперь, когда ты знаешь, как читать буквы и сочетания, можно учить первые слова. Слушай, повторяй и обращай внимание на ударение.</p>'+vocab+'</div>'+
+   '<div class="lesson-step"><h3>Часть 8. Самая первая грамматика: a fi — быть</h3><p>'+l.grammar+'</p><div class="table-wrap"><table><thead><tr><th>Лицо</th><th>Форма</th><th>Перевод</th></tr></thead><tbody>'+verbRows+'</tbody></table></div>'+explanations+'</div>'+
+   '<div class="lesson-step"><h3>Часть 9. Примеры в контексте</h3>'+examples+'</div>'+
+   '<div class="lesson-step"><h3>Часть 10. Аудирование с профессором</h3><p>Сначала прослушай румынский диалог без текста. Румынские реплики озвучиваются доступным голосом ro-RO, если он установлен в устройстве. Отдельная русская реплика преподавателя использует системный голос ru-RU с низкой подачей — это оригинальная стилизация, не голос актёра из фильма.</p><button class="primary" id="playListening">▶ Слушать диалог</button> <button class="secondary" id="playProfessorIntro">🧪 Реплика профессора</button><details><summary>Открыть транскрипцию, произношение и перевод</summary><p><b>Румынский текст:</b></p><p>'+l.listen.replace(/\n/g,"<br>")+'</p><p><b>Подсказка произношения:</b> '+l.pron+'</p><p><b>Перевод:</b></p><p>'+l.translation.replace(/\n/g,"<br>")+'</p><ol>'+listenSteps+'</ol></details></div>'+
+   '<div class="lesson-step"><h3>Часть 11. Чтение с пониманием</h3><p><b>'+detail.reading.text+'</b> <button class="audio-btn" data-say="'+detail.reading.text.replace(/"/g,"&quot;")+'">🔊</button></p><details><summary>Показать перевод и задания</summary><p>'+detail.reading.translation+'</p><ol>'+readingTasks+'</ol></details></div>'+
+   '<div class="lesson-step"><h3>Часть 12. Практика</h3><p>Выполни задания без подсказок, а затем открой ответы.</p>'+practice+'</div>'+
+   '<div class="lesson-step"><h3>Часть 13. Итоговый тест — 8 вопросов</h3>'+test+'<p id="final-score" class="muted"></p></div>'+
+   '<div class="lesson-step"><h3>Часть 14. Письмо и самостоятельная речь</h3><p>Напиши 5–7 простых предложений о себе. Можно пользоваться таблицей a fi.</p><textarea id="lessonWriting" rows="6" placeholder="Mă numesc..."></textarea><p><button class="secondary" id="markOutput">Отметить практику</button></p><p id="outputFeedback" class="muted"></p></div>'+
    '<div class="lesson-step"><h3>Домашнее задание</h3><ol>'+homework+'</ol></div>'+
-   '<div class="lesson-step"><h3>Накопительный словарь · день 1</h3><p>Новые слова для повторения: '+review+'</p></div>';
+   '<div class="lesson-step"><h3>Накопительный словарь · день 1</h3><p>'+review+'</p></div>'+
+   '<div class="lesson-step"><button class="primary" id="completeLesson">Завершить урок</button></div>';
   $("#lessonContent").querySelectorAll("[data-final-q]").forEach(b=>b.onclick=()=>{
    const qi=+b.dataset.finalQ,ai=+b.dataset.finalA,q=detail.finalTest[qi],ok=ai===q[2];
    const group=$("#lessonContent").querySelectorAll('[data-final-q="'+qi+'"]');
    group.forEach(x=>{x.classList.remove("correct","wrong");if(+x.dataset.finalA===q[2])x.classList.add("correct");});
    $("#final-feedback-"+qi).textContent=(ok?"Верно! ":"Не совсем. ")+q[3];
    const done=new Set(Array.from($("#lessonContent").querySelectorAll('[data-final-q]')).filter(x=>x.classList.contains("correct")).map(x=>x.dataset.finalQ));
-   const score=detail.finalTest.filter((_,k)=>done.has(String(k))).length;
-   $("#final-score").textContent="Правильных ответов: "+score+" из 8.";
+   $("#final-score").textContent="Правильных ответов: "+detail.finalTest.filter((_,k)=>done.has(String(k))).length+" из 8.";
    recordSkill("grammar",ok);if(ok)markStudyDay();
   });
  }
-
  if(!detail.alphabet){
   const readText=(detail.examples||[]).map(x=>x[0]).join(' ');
   const readTranslation=(detail.examples||[]).map(x=>x[1]).join(' ');
@@ -360,6 +369,7 @@ function renderLesson(l){
  writing.value=state.drafts[l.id]||"";
  writing.addEventListener("input",()=>{state.drafts[l.id]=writing.value;localStorage.setItem("romanaB2",JSON.stringify(state));window.dispatchEvent(new CustomEvent("romana:state-changed",{detail:state}));});
  $("#playListening").onclick=()=>playCharacterDialogue(l.listen,Math.max(0,lessonIndex));
+ const professorButton=$("#playProfessorIntro");if(professorButton)professorButton.onclick=()=>sayProfessorIntro();
  $("#playExamples").onclick=()=>playCharacterDialogue(l.examples.map(x=>x[0]).join("\n"),Math.max(0,lessonIndex));
  $("#markOutput").onclick=()=>{if(writing.value.trim().length<30){$("#outputFeedback").textContent="Добавь несколько полных предложений, затем отметь практику.";return;}recordSkill("output",true);$("#outputFeedback").textContent="Практика отмечена. Отличная работа!";markStudyDay();};
  $("#lessonContent").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
@@ -382,6 +392,15 @@ function renderLesson(l){
   markStudyDay();save();renderLessonCards();dialog.close();
   $("#startLesson").textContent=state.completed.includes("lesson1")?"Урок 1 пройден ✓":"Начать урок";
  };
+}
+function sayProfessorIntro(){
+ if(!("speechSynthesis"in window)){alert("Озвучивание не поддерживается этим браузером.");return;}
+ speechSynthesis.cancel();
+ const voices=speechSynthesis.getVoices();
+ const russian=voices.filter(v=>/^ru(-|_)/i.test(v.lang));
+ const u=new SpeechSynthesisUtterance("Так. Начнём с самого начала. Сначала научитесь читать. Только потом приступайте к словам. Не торопитесь.");
+ u.lang="ru-RU";if(russian.length)u.voice=russian[0];u.pitch=0.62;u.rate=0.82;
+ speechSynthesis.speak(u);
 }
 function say(t){if("speechSynthesis"in window){let u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";speechSynthesis.speak(u)}else alert("Озвучивание не поддерживается этим браузером.");}
 function playCharacterDialogue(script,lessonIndex=0){
