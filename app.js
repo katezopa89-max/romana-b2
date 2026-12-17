@@ -259,7 +259,15 @@ function renderLessonCards(){
  const count=$("#lessonSearchCount");if(count)count.textContent="Доступно уроков: "+lessons.length;
 }
 function openLesson(i){activeLesson=lessons[i];dialog.showModal();renderLesson(activeLesson);}
-$("#startLesson").onclick=()=>openLesson(0);
+function getNextLessonIndex(){return lessons.findIndex(l=>!state.completed.includes(l.id));}
+function renderNextLesson(){
+ const i=getNextLessonIndex(),card=$("#nextLessonCard"),button=$("#startLesson");
+ if(!card||!button)return;
+ $("#nextLessonProgress").textContent=Math.min(state.completed.length,lessons.length)+" / "+lessons.length;
+ if(i<0){$("#nextLessonEyebrow").textContent="АКАДЕМИЯ ПРОЙДЕНА";$("#nextLessonTitle").textContent="Поздравляем! Путь к B2 завершён";$("#nextLessonDescription").textContent="Все уроки отмечены как пройденные. Можно повторять материалы и тренировать экзаменационные задания.";button.textContent="Повторить первый урок";button.dataset.lessonIndex="0";card.classList.add("is-finished");}
+ else{const l=lessons[i];$("#nextLessonEyebrow").textContent=state.completed.length?"СЛЕДУЮЩИЙ УРОК":"ТВОЙ ПЕРВЫЙ ШАГ";$("#nextLessonTitle").textContent="Урок "+(i+1)+" · "+l.title;$("#nextLessonDescription").textContent=l.subtitle+" · "+l.goal;button.textContent=state.completed.length?"Продолжить обучение":"Начать урок";button.dataset.lessonIndex=String(i);card.classList.remove("is-finished");}
+}
+$("#startLesson").onclick=()=>{const i=getNextLessonIndex();openLesson(i<0?0:i);};
 $("#closeDialog").onclick=()=>dialog.close();
 function recordSkill(category,correct){
  state.skillScores=state.skillScores||{};
@@ -282,7 +290,7 @@ function renderLesson(l){
  };
  const teacher=professorByLesson[lessonIndex]||(l.house==="Слизерин"?{name:"Северус Снейп",role:"Куратор факультета · продвинутый румынский",emoji:"🧪",line:"Точность формулировок — не украшение, а обязанность."}:l.house==="Гриффиндор"?{name:"Ремус Люпин",role:"Практика речи и аргументации",emoji:"🌙",line:"Смелее формулируйте мысль. Ошибки — часть обучения."}:l.house==="Когтевран"?{name:"Минерва Макгонагалл",role:"Грамматика и анализ текста",emoji:"📚",line:"Сначала поймите правило, затем примените его."}:null);
  const curatorCard='<div class="snape-curator"><span class="snape-seal">🧪</span><div><b>Куратор курса: Северус Снейп</b><p>«Я буду проверять ваши ответы. Не заставляйте меня повторять очевидное».</p></div></div>';
- const teacherCard=teacher?'<div class="professor-card"><div class="professor-icon">'+teacher.emoji+'</div><div><p class="eyebrow">ВАШ ПРЕПОДАВАТЕЛЬ</p><h3>'+teacher.name+'</h3><p class="professor-role">'+teacher.role+'</p><p class="professor-line">«'+teacher.line+'»</p></div></div>':"";
+ const teacherCard=teacher?'<div class="professor-card"><div class="professor-icon">'+teacher.emoji+'</div><div><p class="eyebrow">ВАШ ПРЕПОДАВАТЕЛЬ</p><h3>'+teacher.name+'</h3><p class="professor-role">'+teacher.role+'</p><p class="professor-line">«'+teacher.line+'»</p><button class="audio-btn" type="button" data-professor-audio>🔊 Послушать замечание профессора</button><p class="small muted">Низкий, спокойный, немного театральный системный голос — не копия голоса актёра.</p></div></div>':"";
  const allVocab=[...(l.vocab||[]),...(l.extraVocab||[])];
  const vocab=allVocab.map(v=>'<div class="word"><b>'+v[0]+'</b> — '+v[1]+' <span class="muted">('+v[2]+')</span> <button class="audio-btn" data-say="'+v[0]+'">🔊</button></div>').join("");
  const examples=l.examples.map(e=>'<p><b>'+e[0]+'</b> — '+e[1]+' <button class="audio-btn" data-say="'+e[0]+'">🔊</button></p>').join("");
@@ -371,6 +379,7 @@ function renderLesson(l){
  $("#playListening").onclick=()=>playCharacterDialogue(l.listen,Math.max(0,lessonIndex));
  const professorButton=$("#playProfessorIntro");if(professorButton)professorButton.onclick=()=>sayProfessorIntro();
  $("#playExamples").onclick=()=>playCharacterDialogue(l.examples.map(x=>x[0]).join("\n"),Math.max(0,lessonIndex));
+ $("#lessonContent").querySelectorAll("[data-professor-audio]").forEach(b=>b.onclick=()=>sayProfessorIntro(teacher?.line||"Так. Начнём. Внимательность — основа успеха."));
  $("#markOutput").onclick=()=>{if(writing.value.trim().length<30){$("#outputFeedback").textContent="Добавь несколько полных предложений, затем отметь практику.";return;}recordSkill("output",true);$("#outputFeedback").textContent="Практика отмечена. Отличная работа!";markStudyDay();};
  $("#lessonContent").querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
  $("#lessonContent").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{
@@ -389,18 +398,20 @@ function renderLesson(l){
  });
  $("#completeLesson").onclick=()=>{
   if(!state.completed.includes(l.id))state.completed.push(l.id);
-  markStudyDay();save();renderLessonCards();dialog.close();
-  $("#startLesson").textContent=state.completed.includes("lesson1")?"Урок 1 пройден ✓":"Начать урок";
+  markStudyDay();save();renderLessonCards();renderNextLesson();dialog.close();
  };
 }
-function sayProfessorIntro(){
+function sayProfessorIntro(line="Так. Начнём с самого начала. Сначала научитесь читать. Только потом приступайте к словам. Не торопитесь."){
  if(!("speechSynthesis"in window)){alert("Озвучивание не поддерживается этим браузером.");return;}
  speechSynthesis.cancel();
- const voices=speechSynthesis.getVoices();
- const russian=voices.filter(v=>/^ru(-|_)/i.test(v.lang));
- const u=new SpeechSynthesisUtterance("Так. Начнём с самого начала. Сначала научитесь читать. Только потом приступайте к словам. Не торопитесь.");
- u.lang="ru-RU";if(russian.length)u.voice=russian[0];u.pitch=0.62;u.rate=0.82;
- speechSynthesis.speak(u);
+ const speak=()=>{
+  const voices=speechSynthesis.getVoices(),russian=voices.filter(v=>/^ru(-|_)/i.test(v.lang));
+  const u=new SpeechSynthesisUtterance(line);u.lang="ru-RU";
+  if(russian.length)u.voice=russian.find(v=>/google|microsoft|yandex/i.test(v.name))||russian[0];
+  u.pitch=0.62;u.rate=0.8;u.volume=1;speechSynthesis.speak(u);
+ };
+ if(speechSynthesis.getVoices().length)speak();
+ else{let used=false;const ready=()=>{if(used)return;used=true;speechSynthesis.removeEventListener("voiceschanged",ready);speak();};speechSynthesis.addEventListener("voiceschanged",ready);setTimeout(ready,900);}
 }
 function say(t){if("speechSynthesis"in window){let u=new SpeechSynthesisUtterance(t);u.lang="ro-RO";speechSynthesis.speak(u)}else alert("Озвучивание не поддерживается этим браузером.");}
 function playCharacterDialogue(script,lessonIndex=0){
@@ -443,9 +454,9 @@ function playCharacterDialogue(script,lessonIndex=0){
   u.lang="ro-RO";
   if(roVoices.length)u.voice=roVoices[i%roVoices.length];
   const character=cast[i%2];
-  u.pitch=character.pitch;
-  u.rate=character.rate;
-  speechSynthesis.speak(u);
+  u.pitch=character.name==="Северус Снейп"?0.66:character.pitch;
+  u.rate=character.name==="Северус Снейп"?0.8:character.rate;
+  u.volume=1;speechSynthesis.speak(u);
  });
 }
 $$(".practice-item").forEach(b=>b.onclick=()=>runGame(b.dataset.game));
@@ -590,6 +601,7 @@ function checkStudyReminder(){
 
 renderStats();
 renderLessonCards();
+renderNextLesson();
 setupReminder();
 setInterval(checkStudyReminder,30000);
 if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js");
