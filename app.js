@@ -359,6 +359,14 @@ function renderLesson(l){
    '<div class="native-audio-sample"><b>Mulțumesc! — Спасибо</b><audio controls preload="none" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/LL-Q7913%20(ron)-Papaeta-mul%C8%9Bumesc.wav"></audio><small>Запись: Papaeta · <a href="https://commons.wikimedia.org/wiki/File:LL-Q7913_(ron)-Papaeta-mulțumesc.wav" target="_blank" rel="noopener">источник</a> · CC0 1.0</small></div>'+
    '<div class="native-audio-sample"><b>Apă — Вода</b><audio controls preload="none" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/LL-Q7913%20(ron)-KlaudiuMihaila-Apa.wav"></audio><small>Запись: KlaudiuMihaila · <a href="https://commons.wikimedia.org/wiki/File:LL-Q7913_(ron)-KlaudiuMihaila-Apa.wav" target="_blank" rel="noopener">источник</a> · CC BY-SA 4.0</small></div>'+
    '<p class="small muted">Аудиофайлы воспроизводятся с Wikimedia Commons. Записи используются на условиях указанных лицензий; авторство и ссылки сохранены.</p></div>';
+  // Подписи ячеек нужны для карточного отображения таблиц на телефонах.
+  $("#lessonContent").querySelectorAll(".table-wrap table").forEach(table=>{
+   const labels=Array.from(table.querySelectorAll("thead th")).map(th=>th.textContent.trim());
+   table.classList.add("responsive-table");
+   table.querySelectorAll("tbody tr").forEach(row=>{
+    Array.from(row.cells).forEach((cell,index)=>{if(labels[index])cell.setAttribute("data-label",labels[index]);});
+   });
+  });
   $("#lessonContent").querySelectorAll("[data-final-q]").forEach(b=>b.onclick=()=>{
    const qi=+b.dataset.finalQ,ai=+b.dataset.finalA,q=detail.finalTest[qi],ok=ai===q[2];
    const group=$("#lessonContent").querySelectorAll('[data-final-q="'+qi+'"]');
