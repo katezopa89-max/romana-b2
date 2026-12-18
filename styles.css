@@ -122,3 +122,29 @@ dialog{background:linear-gradient(145deg,#242333,#121722);border:1px solid #a184
 
 /* Следующий урок на главной */
 .next-lesson-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin:20px 0 12px;padding:17px 19px;border:1px solid #8e784d;border-radius:14px;background:linear-gradient(115deg,#2c2a38,#18243a 70%,#1d302d);box-shadow:0 10px 24px #0003}.next-lesson-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #b99b5d;color:#e4c477;font-size:23px;background:#d8b66a12}.next-lesson-copy .eyebrow{margin:0 0 4px;color:#d9bd7d;font-size:10px;letter-spacing:.13em}.next-lesson-copy h3{margin:0;color:#f2e4c7;font:600 17px Georgia,serif}.next-lesson-copy p:last-child{margin:5px 0 0;color:#b9c3d2;font:12px/1.5 Arial,sans-serif}.next-lesson-progress{align-self:start;padding:5px 8px;border:1px solid #76613f;border-radius:20px;color:#e4cc91;font:11px Arial,sans-serif;white-space:nowrap}.next-lesson-card.is-finished{border-color:#6b9b80;background:linear-gradient(115deg,#1d382e,#18243a)}.next-lesson-card.is-finished .next-lesson-mark{color:#9ed6b3;border-color:#6b9b80}@media(max-width:520px){.next-lesson-card{grid-template-columns:auto minmax(0,1fr);padding:14px}.next-lesson-progress{grid-column:2;justify-self:start}}
+
+
+/* Адаптивные учебные таблицы: на телефоне превращаются в читаемые карточки */
+.table-wrap{width:100%;max-width:100%;margin:14px 0 18px;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #46516a;border-radius:12px;background:#171d2d;box-shadow:0 6px 18px #0002}
+.table-wrap table{width:100%;min-width:560px;border-collapse:separate;border-spacing:0;table-layout:auto;font-size:15px;line-height:1.5}
+.table-wrap th{background:#29344a;color:#f0d99f;font:700 12px/1.4 Arial,sans-serif;letter-spacing:.02em;text-align:left;padding:13px 14px;border-bottom:1px solid #746342;vertical-align:top}
+.table-wrap td{padding:13px 14px;border-bottom:1px solid #354057;vertical-align:top;overflow-wrap:break-word;word-break:normal}
+.table-wrap tbody tr:last-child td{border-bottom:0}
+.table-wrap tbody tr:nth-child(even){background:#ffffff05}
+.table-wrap td:first-child{color:#f2dfb6}
+.table-wrap td b{color:#f3dfae}
+@media(max-width:600px){
+ #lessonContent{min-width:0}
+ #lessonContent .lesson-step{min-width:0;overflow:hidden;padding:14px}
+ .table-wrap{overflow:visible;border:0;background:transparent;box-shadow:none;border-radius:0;margin:12px 0}
+ .table-wrap table{display:block;width:100%;min-width:0;font-size:14px}
+ .table-wrap thead{display:none}
+ .table-wrap tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .table-wrap tbody tr{display:block;min-width:0;padding:7px 12px;border:1px solid #4b5369;border-radius:12px;background:linear-gradient(145deg,#292b3d,#202536);box-shadow:0 4px 12px #0002}
+ .table-wrap tbody tr:nth-child(even){background:linear-gradient(145deg,#292b3d,#202536)}
+ .table-wrap td{display:grid;grid-template-columns:minmax(94px,34%) minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border:0;border-bottom:1px solid #ffffff12;min-width:0;overflow-wrap:anywhere}
+ .table-wrap td:last-child{border-bottom:0}
+ .table-wrap td:before{content:attr(data-label);font:700 10px/1.45 Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#d6b875;overflow-wrap:anywhere}
+ .table-wrap td:first-child{font-weight:700}
+ .table-wrap td audio,.table-wrap td button{max-width:100%}
+}
